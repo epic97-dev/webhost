@@ -177,6 +177,8 @@
         let currentLayerGroup = L.featureGroup().addTo(map);
         let activeCard = null;
         let currentMarkers = [];
+        let selectedDayFromMap = false;
+        const dayCards = [];
         const listContainer = document.getElementById('sidebar-list');
 
         function createIcon(category, index, isHighlight) {
@@ -191,6 +193,7 @@
         }
 
         function renderAllDays() {
+            selectedDayFromMap = false;
             currentLayerGroup.clearLayers();
             currentMarkers = [];
             document.querySelectorAll('.day-card').forEach(c => c.classList.remove('active'));
@@ -212,6 +215,13 @@
                         })
                     });
                     marker.bindPopup(`<div class="font-bold text-sm">Day ${day.day}: ${day.city}</div><div class="text-xs">${day.title}</div>`);
+                    marker.on('click', () => {
+                        const card = dayCards[dayIndex];
+                        if (!card) return;
+                        selectedDayFromMap = true;
+                        renderDayDetails(day, card);
+                        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    });
                     currentLayerGroup.addLayer(marker);
                     allPoints.push([mainSpot.lat, mainSpot.lng]);
                 }
@@ -221,6 +231,10 @@
                 map.fitBounds(currentLayerGroup.getBounds().pad(0.1));
             }
         }
+
+        map.on('click', () => {
+            if (selectedDayFromMap) renderAllDays();
+        });
 
         function getRoutingUrl(startSpot, endSpot) {
             // Determine travel mode based on description or transport
@@ -391,6 +405,7 @@
             });
             detailsHtml += `</div></div>`;
             card.innerHTML = headerHtml + detailsHtml;
+            dayCards[dayIndex] = card;
             card.addEventListener('click', (e) => {
                 if (card.classList.contains('active')) {
                     renderAllDays();
