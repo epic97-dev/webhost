@@ -1,0 +1,4222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 유럽 24일 AI 도슨트 (완전 오프라인 지원)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE RESET (100% OFFLINE PURE CSS)
+    ========================================================================== */
+    :root {
+      --navy: #0F2537;
+      --royal: #1B3B5A;
+      --gold: #C89B3C;
+      --gold-light: #E5C168;
+      --terracotta: #B85A3A;
+      --ivory: #FAF6F0;
+      --sand: #EFE6D5;
+      --emerald: #1A5E52;
+      --text-main: #0F2537;
+      --text-muted: #526273;
+      --white: #FFFFFF;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --font-serif: Georgia, "Noto Serif KR", "Batang", serif;
+      --shadow-card: 0 10px 25px -5px rgba(15, 37, 55, 0.08);
+      --border-gold: 1px solid rgba(200, 155, 60, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--ivory);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 5rem;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .svg-icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      vertical-align: -0.125em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Andalusian Azulejo Geometric Pattern */
+    .azulejo-pattern {
+      background-color: var(--navy);
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(200, 155, 60, 0.16) 2px, transparent 2.5px),
+        linear-gradient(45deg, rgba(200, 155, 60, 0.07) 25%, transparent 25%, transparent 75%, rgba(200, 155, 60, 0.07) 75%, rgba(200, 155, 60, 0.07)),
+        linear-gradient(-45deg, rgba(200, 155, 60, 0.07) 25%, transparent 25%, transparent 75%, rgba(200, 155, 60, 0.07) 75%, rgba(200, 155, 60, 0.07));
+      background-size: 28px 28px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--sand);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 9999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =========================================================================
+       2. HEADER & NETWORK STATUS BADGE
+    ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      color: var(--ivory);
+      border-bottom: 1px solid rgba(200, 155, 60, 0.4);
+      box-shadow: 0 4px 16px rgba(15, 37, 55, 0.2);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(200, 155, 60, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      display: block;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ivory);
+    }
+
+    .net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .net-badge.online .net-dot {
+      background: #34D399;
+      box-shadow: 0 0 6px #34D399;
+    }
+
+    .net-badge.offline {
+      background: rgba(184, 90, 58, 0.35);
+      border-color: rgba(229, 193, 104, 0.5);
+      color: #FDE68A;
+    }
+
+    .net-badge.offline .net-dot {
+      background: #F59E0B;
+    }
+
+    .header-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(26, 94, 82, 0.85);
+      color: #D1FAE5;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ivory);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .header-btn:active {
+      transform: scale(0.96);
+    }
+
+    .header-btn .svg-icon {
+      color: var(--gold-light);
+    }
+
+    .api-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34D399;
+      display: inline-block;
+    }
+
+    /* =========================================================================
+       3. MAIN LAYOUT & CARDS
+    ========================================================================== */
+    .main-container {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.1rem 1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 24px;
+      border: var(--border-gold);
+      box-shadow: var(--shadow-card);
+      padding: 1.15rem;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 1.4rem;
+      }
+      .brand-title {
+        font-size: 1.15rem;
+      }
+    }
+
+    /* =========================================================================
+       4. PROGRESS BAR, SEARCH, CITY TABS & SPOTS SLIDER/GRID
+    ========================================================================== */
+    .nav-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--sand);
+      margin-bottom: 0.9rem;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .progress-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--sand);
+      color: var(--terracotta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-title {
+      font-family: var(--font-serif);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .progress-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0.12rem 0.5rem;
+      border-radius: 9999px;
+      background: rgba(26, 94, 82, 0.14);
+      color: var(--emerald);
+    }
+
+    .progress-track {
+      width: 210px;
+      max-width: 58vw;
+      height: 6px;
+      background: var(--sand);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+      transition: width 0.4s ease;
+    }
+
+    .view-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      background: var(--ivory);
+      color: var(--navy);
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--sand);
+    }
+
+    .pill-btn.active-emerald {
+      background: var(--emerald);
+      color: var(--white);
+      border-color: var(--emerald);
+    }
+
+    .pill-btn.primary-navy {
+      background: var(--navy);
+      color: var(--white);
+      border-color: rgba(200, 155, 60, 0.55);
+    }
+
+    .pill-btn.primary-navy:hover {
+      background: var(--royal);
+    }
+
+    .pill-btn.active-terracotta {
+      background: var(--terracotta);
+      color: var(--white);
+      border-color: rgba(200, 155, 60, 0.6);
+    }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.65rem 2.4rem 0.65rem 2.4rem;
+      border-radius: 16px;
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      background: rgba(250, 246, 240, 0.85);
+      font-size: 0.85rem;
+      color: var(--navy);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.2);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.65rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--sand);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* City Filter Tabs */
+    .city-tabs {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.75rem;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .city-tab {
+      scroll-snap-align: start;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--ivory);
+      color: var(--navy);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      transition: all 0.18s ease;
+    }
+
+    .city-tab:hover {
+      background: var(--sand);
+    }
+
+    .city-tab.selected {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--gold);
+      box-shadow: 0 4px 10px rgba(15, 37, 55, 0.18);
+    }
+
+    .city-count {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 9999px;
+      background: var(--sand);
+      color: var(--terracotta);
+    }
+
+    .city-tab.selected .city-count {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    /* Spots List Header */
+    .spots-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .spots-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .spots-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* DEDICATED SLIDER <-> EXPANDED GRID CLASSES */
+    .spots-slider {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 0.7rem;
+      scroll-snap-type: x mandatory;
+      padding: 0.25rem 0 0.55rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .spots-slider .spot-card {
+      flex: 0 0 205px;
+      width: 205px;
+      scroll-snap-align: start;
+    }
+
+    .spots-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 0.7rem;
+      overflow: visible;
+      max-height: none;
+      padding: 0.25rem 0;
+    }
+
+    @media (min-width: 500px) {
+      .spots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 768px) {
+      .spots-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .spots-grid .spot-card {
+      width: 100%;
+      flex: none;
+    }
+
+    .spot-card {
+      text-align: left;
+      border-radius: 16px;
+      padding: 0.85rem;
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .spot-card:hover {
+      background: rgba(239, 230, 213, 0.55);
+    }
+
+    .spot-card.selected {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--gold);
+      box-shadow: 0 6px 14px rgba(15, 37, 55, 0.22);
+    }
+
+    .spot-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .spot-city-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      background: var(--sand);
+      color: var(--terracotta);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+    }
+
+    .spot-card.selected .spot-city-pill {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .spot-card-icons {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: #94A3B8;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .spot-card.selected .spot-card-icons {
+      color: var(--gold-light);
+    }
+
+    .visited-check-mark {
+      color: #10B981;
+    }
+
+    .spot-card-title {
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spot-card-local {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.15rem;
+    }
+
+    .spot-card.selected .spot-card-local {
+      color: #CBD5E1;
+    }
+
+    .spot-card-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--royal);
+      margin-top: 0.45rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spot-card.selected .spot-card-badge {
+      color: var(--gold-light);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.8rem 1rem;
+      background: rgba(250, 246, 240, 0.7);
+      border: 1px dashed rgba(200, 155, 60, 0.45);
+      border-radius: 16px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .empty-state button {
+      margin-top: 0.65rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       5. CAMERA / AI VISION ACTION CARD
+    ========================================================================== */
+    .ai-hero-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-hero-decor {
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(200, 155, 60, 0.1);
+      pointer-events: none;
+    }
+
+    .ai-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .ai-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sand);
+      color: var(--terracotta);
+    }
+
+    .ai-context-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15, 37, 55, 0.08);
+      color: var(--navy);
+    }
+
+    .ai-hero-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+    }
+
+    .ai-hero-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .camera-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .camera-btn-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cam-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.82rem 0.9rem;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.18s ease, background 0.18s ease;
+    }
+
+    .cam-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cam-btn-primary {
+      grid-column: span 2;
+      background: linear-gradient(90deg, var(--navy), var(--royal));
+      color: var(--white);
+      border: 1px solid rgba(200, 155, 60, 0.55);
+      box-shadow: 0 5px 14px rgba(15, 37, 55, 0.2);
+    }
+
+    @media (min-width: 640px) {
+      .cam-btn-primary {
+        grid-column: span 1;
+      }
+    }
+
+    .cam-btn-primary .svg-icon {
+      color: var(--gold-light);
+    }
+
+    .cam-btn-sand {
+      background: var(--sand);
+      color: var(--navy);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+    }
+
+    .cam-btn-sand:hover {
+      background: rgba(200, 155, 60, 0.22);
+    }
+
+    .cam-btn-ivory {
+      background: var(--ivory);
+      color: var(--navy);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+    }
+
+    .cam-btn-ivory:hover {
+      background: var(--sand);
+    }
+
+    .focus-input-row {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--gold);
+    }
+
+    .focus-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.82rem;
+      color: var(--navy);
+    }
+
+    /* =========================================================================
+       6. ACTIVE DOCENT STAGE (VISUAL BANNER + LIVE SUBTITLE + TRANSCRIPT)
+    ========================================================================== */
+    .stage-card {
+      background: var(--white);
+      border-radius: 24px;
+      border: var(--border-gold);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .stage-banner {
+      position: relative;
+      background: var(--navy);
+      color: var(--white);
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+      .stage-banner {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .stage-visual {
+      position: relative;
+      min-height: 235px;
+      background: #0B1B29;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .svg-art-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-gradient-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 37, 55, 0.88), transparent 55%, rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+    }
+
+    .visual-top-badges {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .v-badge {
+      padding: 0.22rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .v-badge-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .v-badge-dark {
+      background: rgba(15, 37, 55, 0.85);
+      color: var(--gold-light);
+      border: 1px solid rgba(200, 155, 60, 0.45);
+    }
+
+    .v-badge-ai {
+      background: rgba(26, 94, 82, 0.95);
+      color: var(--white);
+    }
+
+    .visual-bottom-actions {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .visual-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.72rem;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--white);
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .visual-btn:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    .visual-btn.visited-active {
+      background: var(--emerald);
+      border-color: rgba(110, 231, 183, 0.6);
+    }
+
+    .visual-btn.ai-re-btn {
+      color: var(--gold-light);
+      border-color: rgba(200, 155, 60, 0.45);
+    }
+
+    /* Spot Metadata Pane */
+    .stage-info {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .stage-info {
+        padding: 1.5rem;
+      }
+    }
+
+    .stage-info-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .local-name {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.24rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      color: var(--ivory);
+      flex-shrink: 0;
+    }
+
+    /* Equalizer Animation */
+    @keyframes eqBar {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    .eq-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--gold-light);
+      transition: height 0.2s ease;
+    }
+
+    .eq-box.playing .eq-bar-1 { animation: eqBar 0.7s infinite ease-in-out 0.1s; }
+    .eq-box.playing .eq-bar-2 { animation: eqBar 0.55s infinite ease-in-out 0.25s; }
+    .eq-box.playing .eq-bar-3 { animation: eqBar 0.8s infinite ease-in-out 0.05s; }
+    .eq-box.playing .eq-bar-4 { animation: eqBar 0.6s infinite ease-in-out 0.35s; }
+
+    .spot-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.28;
+      margin-top: 0.3rem;
+    }
+
+    @media (min-width: 640px) {
+      .spot-title {
+        font-size: 1.7rem;
+      }
+    }
+
+    .spot-summary {
+      font-size: 0.84rem;
+      color: #E2E8F0;
+      line-height: 1.6;
+      margin-top: 0.45rem;
+    }
+
+    .viewing-points-wrap {
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .viewing-points-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .viewing-points-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .vp-chip {
+      font-size: 11.5px;
+      padding: 0.3rem 0.6rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ivory);
+      border: 1px solid rgba(200, 155, 60, 0.32);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .vp-diamond {
+      width: 6px;
+      height: 6px;
+      background: var(--gold-light);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    /* AI Loading Overlay */
+    .ai-loading-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(15, 37, 55, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 4px solid rgba(200, 155, 60, 0.25);
+      border-top-color: var(--gold);
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 0.9rem;
+    }
+
+    /* Live Synchronized Subtitle Stage */
+    .subtitle-stage {
+      background: linear-gradient(180deg, #132C42 0%, #0F2537 100%);
+      padding: 1.35rem 1.2rem 1.45rem;
+      border-top: 1px solid rgba(200, 155, 60, 0.3);
+      color: var(--white);
+    }
+
+    @media (min-width: 640px) {
+      .subtitle-stage {
+        padding: 1.6rem 1.85rem;
+      }
+    }
+
+    .subtitle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    .sentence-counter {
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.18rem 0.65rem;
+      border-radius: 9999px;
+    }
+
+    .subtitle-display {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.25rem 0.4rem;
+    }
+
+    .active-subtitle-text {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 500;
+      color: var(--white);
+      line-height: 1.65;
+    }
+
+    @media (min-width: 640px) {
+      .active-subtitle-text {
+        font-size: 1.32rem;
+      }
+    }
+
+    .sub-progress-track {
+      margin-top: 0.95rem;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .sub-progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      transition: width 0.3s ease;
+    }
+
+    /* Audio Controls Bar */
+    .controls-bar {
+      margin-top: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .controls-left, .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .ctrl-circle:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-circle:active {
+      transform: scale(0.94);
+    }
+
+    .play-btn {
+      padding: 0.62rem 1.2rem;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      transition: filter 0.15s ease, transform 0.14s ease;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    .voice-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      max-width: 195px;
+    }
+
+    .voice-select-wrap .svg-icon {
+      color: var(--gold-light);
+      font-size: 12px;
+    }
+
+    .voice-select {
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-size: 12px;
+      outline: none;
+      max-width: 150px;
+      cursor: pointer;
+    }
+
+    .voice-select option {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .rate-group {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+      padding: 2px;
+    }
+
+    .rate-btn {
+      padding: 0.26rem 0.58rem;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      color: #CBD5E1;
+      transition: all 0.15s ease;
+    }
+
+    .rate-btn.active {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .spot-nav-row {
+      margin-top: 0.85rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .spot-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.78rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .spot-jump-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Full Interactive Transcript */
+    .transcript-section {
+      padding: 1.25rem;
+      background: rgba(250, 246, 240, 0.65);
+    }
+
+    @media (min-width: 640px) {
+      .transcript-section {
+        padding: 1.5rem;
+      }
+    }
+
+    .transcript-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .transcript-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .transcript-title {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .transcript-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.75rem;
+      border-radius: 12px;
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+    }
+
+    .copy-btn:hover {
+      background: var(--sand);
+    }
+
+    .transcript-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .transcript-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .transcript-row:hover {
+      background: var(--white);
+    }
+
+    .transcript-row.subtitle-active {
+      background: linear-gradient(135deg, rgba(200, 155, 60, 0.22), rgba(27, 59, 90, 0.08));
+      border-left: 4px solid var(--gold);
+      box-shadow: 0 3px 10px rgba(15, 37, 55, 0.07);
+      transform: scale(1.006);
+    }
+
+    .transcript-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sand);
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    .transcript-row.subtitle-active .transcript-num {
+      background: var(--navy);
+      color: var(--gold-light);
+    }
+
+    .transcript-text {
+      font-size: 0.84rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .transcript-row.subtitle-active .transcript-text {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       7. MODALS & TOAST NOTIFICATION
+    ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 450px;
+      background: var(--ivory);
+      border: 1px solid var(--gold);
+      border-radius: 24px;
+      padding: 1.35rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    .modal-panel-dark {
+      max-width: 520px;
+      padding: 0;
+      background: var(--navy);
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(200, 155, 60, 0.3);
+      margin-bottom: 0.9rem;
+    }
+
+    .modal-panel-dark .modal-header {
+      padding: 1rem 1.25rem;
+      margin-bottom: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--sand);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-panel-dark .modal-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    .tips-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: #334155;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+
+    .tips-list li {
+      display: flex;
+      gap: 0.55rem;
+    }
+
+    .tips-num {
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .modal-primary-btn {
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 14px;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .modal-primary-btn:hover {
+      background: var(--royal);
+    }
+
+    .api-info-box {
+      background: rgba(239, 230, 213, 0.75);
+      border: 1px solid rgba(200, 155, 60, 0.32);
+      border-radius: 14px;
+      padding: 0.8rem;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.55;
+      margin-bottom: 0.9rem;
+    }
+
+    .api-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 0.4rem 0 0.9rem;
+    }
+
+    .api-input {
+      width: 100%;
+      padding: 0.65rem 2.5rem 0.65rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid rgba(200, 155, 60, 0.45);
+      background: var(--white);
+      font-size: 0.84rem;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .api-eye-btn {
+      position: absolute;
+      right: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .modal-secondary-btn {
+      padding: 0.7rem 1rem;
+      border-radius: 14px;
+      background: var(--sand);
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .webcam-stage {
+      position: relative;
+      background: #000;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .webcam-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .horseshoe-arch {
+      position: absolute;
+      inset: 1.25rem;
+      border: 2px dashed rgba(229, 193, 104, 0.65);
+      border-top-left-radius: 999px;
+      border-top-right-radius: 999px;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 0.7rem;
+    }
+
+    .arch-hint {
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.68);
+      color: var(--gold-light);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .webcam-footer {
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      max-width: 92vw;
+      background: var(--navy);
+      color: var(--white);
+      border: 1px solid rgba(200, 155, 60, 0.55);
+      border-radius: 9999px;
+      padding: 0.62rem 1rem;
+      font-size: 0.82rem;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .app-footer {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.4rem 1rem 0.5rem;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP HEADER (REAL-TIME NETWORK BADGE + PROGRESS + TIPS + API KEY)
+  ========================================================================== -->
+  <header class="app-header azulejo-pattern">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-6 10 6H2z"/></svg>
+        </div>
+        <div>
+          <span class="brand-sub">2027 Europe Family Trip · 100% Offline Ready</span>
+          <h1 class="brand-title">유럽 24일 AI 도슨트</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="header-btn" onclick="if (history.length > 1) history.back(); else location.href = '../index.html';" aria-label="Go back">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg>
+          <span>&#51060;&#51204;&#54868;&#47732;</span>
+        </button>
+        <span id="networkStatusBadge" class="net-badge online" title="네트워크 연결 상태">
+          <span class="net-dot"></span>
+          <span id="networkStatusText">온라인 모드</span>
+        </span>
+
+        <span id="headerProgressPill" class="header-progress-pill" title="방문 완주 진행률">0/38</span>
+
+        <button id="guideTipBtn" type="button" class="header-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>관람 팁</span>
+        </button>
+
+        <button id="apiKeyBtn" type="button" class="header-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>API 키</span>
+          <span id="apiKeyStatusDot" class="api-dot hidden"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTENT
+  ========================================================================== -->
+  <main class="main-container">
+
+    <!-- 1. JOURNEY PROGRESS, SEARCH, CITY TABS & SPOTS -->
+    <section class="card">
+      <div class="nav-top-row">
+        <div class="progress-box">
+          <div class="progress-icon-wrap" aria-hidden="true">
+            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          </div>
+          <div>
+            <div class="progress-meta">
+              <span class="progress-title">24일 가족여행 도슨트 완주 현황</span>
+              <span id="visitedProgressBadge" class="progress-badge">0 / 38 완주 (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div id="visitedProgressBar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-controls">
+          <button id="toggleUnvisitedOnlyBtn" type="button" class="pill-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span id="unvisitedFilterLabel">미방문만 보기</span>
+          </button>
+
+          <button id="toggleExpandViewBtn" type="button" aria-expanded="false" class="pill-btn primary-navy">
+            <svg id="expandViewIcon" class="svg-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <span id="expandViewLabel">전체 펼치기 (38곳)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-wrap">
+        <svg class="svg-icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="spotSearchInput" type="text" class="search-input" placeholder="도시, 명소, 작품명 검색 (예: 프라도, 알카사르, 가우디, 콜로세움, 우피치, 루브르...)" />
+        <button id="clearSearchBtn" type="button" class="clear-search-btn hidden" aria-label="검색어 지우기">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- City Filter Tabs -->
+      <div id="cityFilterContainer" class="city-tabs no-scrollbar"></div>
+
+      <!-- Spots List Header -->
+      <div class="spots-header">
+        <div class="spots-heading">
+          <svg class="svg-icon" style="color: var(--gold);" viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+          <span id="filteredSpotsHeading">전체 일정 명소 · 38곳</span>
+        </div>
+        <span class="spots-hint">터치하면 즉시 해설이 시작됩니다</span>
+      </div>
+
+      <!-- Spots Container: toggles strictly between .spots-slider and .spots-grid -->
+      <div id="presetSpotsContainer" class="spots-slider"></div>
+
+      <!-- Empty Search State -->
+      <div id="emptySearchState" class="empty-state hidden">
+        <p>조건에 일치하는 명소가 없습니다.</p>
+        <button id="resetFiltersBtn" type="button">전체 명소 다시 보기</button>
+      </div>
+    </section>
+
+    <!-- 2. CAMERA & AI VISION DOCENT ACTION CARD -->
+    <section class="card ai-hero-card">
+      <div class="ai-hero-decor"></div>
+      <div class="ai-badge-row">
+        <span class="ai-tag">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+          사진 인식 AI 도슨트 (온라인 연결 시)
+        </span>
+        <span class="ai-context-pill">
+          <svg class="svg-icon" style="color: var(--gold);" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="aiContextLabel">마드리드·근교 · 프라도 미술관</span>
+        </span>
+      </div>
+      <h2 class="ai-hero-title">눈앞의 명화·조각·건축물을 찍어보세요</h2>
+      <p class="ai-hero-desc">
+        인터넷이 연결된 곳에서는 작품이나 건축 디테일을 촬영해 AI 즉석 해설을 들을 수 있고, 오프라인에서는 내장된 <strong>38개 명소 전체 음성·자막 도슨트</strong>를 자유롭게 이용할 수 있습니다.
+      </p>
+
+      <div class="camera-btn-grid">
+        <button id="cameraTriggerBtn" type="button" class="cam-btn cam-btn-primary">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>카메라로 바로 촬영</span>
+        </button>
+        <input id="cameraCaptureInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+        <button id="galleryTriggerBtn" type="button" class="cam-btn cam-btn-sand">
+          <svg class="svg-icon" style="color: var(--terracotta);" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>앨범에서 선택</span>
+        </button>
+        <input id="galleryUploadInput" type="file" accept="image/*" class="hidden" />
+
+        <button id="openWebcamBtn" type="button" class="cam-btn cam-btn-ivory">
+          <svg class="svg-icon" style="color: var(--emerald);" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          <span>실시간 뷰파인더</span>
+        </button>
+      </div>
+
+      <div class="focus-input-row">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <input id="customFocusInput" type="text" class="focus-input" placeholder="궁금한 점이 있나요? (예: 그림 속 숨은 인물, 건축 비법, 아이 눈높이 설명 - 선택사항)" />
+      </div>
+    </section>
+
+    <!-- 3. ACTIVE DOCENT STAGE -->
+    <section id="docentStageSection" class="stage-card">
+      <!-- Visual + Info Banner -->
+      <div class="stage-banner">
+        <div class="stage-visual">
+          <img id="currentSpotImage" src="" alt="유럽 명소 이미지" class="hidden" />
+          <div id="svgArtworkContainer" class="svg-art-wrap"></div>
+          <div class="visual-gradient-overlay"></div>
+
+          <div class="visual-top-badges">
+            <span id="spotCityBadge" class="v-badge v-badge-gold">마드리드·근교</span>
+            <span id="spotEraBadge" class="v-badge v-badge-dark">1819년 개관 · 스페인 왕실 컬렉션</span>
+            <span id="aiAnalysisBadge" class="v-badge v-badge-ai hidden">AI 비전 분석 완료</span>
+          </div>
+
+          <div class="visual-bottom-actions">
+            <button id="toggleVisitedBtn" type="button" class="visual-btn">
+              <svg id="visitedBtnIcon" class="svg-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span id="visitedBtnLabel">방문 완료 체크</span>
+            </button>
+
+            <button id="reAnalyzeAiBtn" type="button" class="visual-btn ai-re-btn">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+              <span>AI 심층 재해설</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-info azulejo-pattern">
+          <div>
+            <div class="stage-info-top">
+              <span id="spotLocalName" class="local-name">Museo del Prado</span>
+              <div class="audio-pill">
+                <div id="equalizerBox" class="eq-box" aria-hidden="true">
+                  <span class="eq-bar eq-bar-1"></span>
+                  <span class="eq-bar eq-bar-2"></span>
+                  <span class="eq-bar eq-bar-3"></span>
+                  <span class="eq-bar eq-bar-4"></span>
+                </div>
+                <span id="audioStateLabel">대기 중</span>
+              </div>
+            </div>
+            <h2 id="spotKoreanTitle" class="spot-title">프라도 미술관</h2>
+            <p id="spotSummaryText" class="spot-summary"></p>
+          </div>
+
+          <div class="viewing-points-wrap">
+            <span class="viewing-points-label">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              놓치지 말아야 할 관람 포인트
+            </span>
+            <div id="viewingPointsContainer" class="viewing-points-list"></div>
+          </div>
+        </div>
+
+        <!-- AI Loading Overlay -->
+        <div id="aiLoadingOverlay" class="ai-loading-overlay hidden">
+          <div class="spinner"></div>
+          <h3 style="font-family: var(--font-serif); font-size: 1.05rem; margin-bottom: 0.35rem;">AI 도슨트가 감상하고 있습니다...</h3>
+          <p id="aiLoadingSubtext" style="font-size: 0.82rem; color: var(--gold-light); max-width: 360px;">
+            사진 속 작품과 건축 디테일을 분석하여 맞춤형 한국어 음성·자막 대본을 작성 중입니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- LIVE SYNCHRONIZED SUBTITLE & TTS PLAYER -->
+      <div class="subtitle-stage">
+        <div class="subtitle-header">
+          <div class="live-indicator">
+            <span class="live-dot"></span>
+            <span>실시간 동기화 자막 (Live Subtitle)</span>
+          </div>
+          <span id="sentenceCounter" class="sentence-counter">1 / 5</span>
+        </div>
+
+        <div class="subtitle-display">
+          <p id="activeSubtitleText" class="active-subtitle-text">
+            아래의 재생 버튼을 누르면 음성 해설과 함께 실시간 자막이 표시됩니다.
+          </p>
+        </div>
+
+        <div class="sub-progress-track">
+          <div id="subtitleProgressBar" class="sub-progress-fill"></div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="controls-left">
+            <button id="prevSentenceBtn" type="button" class="ctrl-circle" title="이전 문장" aria-label="이전 문장">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+
+            <button id="playPauseBtn" type="button" class="play-btn">
+              <svg id="playPauseIcon" class="svg-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
+              <span id="playPauseLabel">해설 듣기</span>
+            </button>
+
+            <button id="nextSentenceBtn" type="button" class="ctrl-circle" title="다음 문장" aria-label="다음 문장">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+
+            <button id="stopAudioBtn" type="button" class="ctrl-circle" title="처음부터" aria-label="처음부터">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+          </div>
+
+          <div class="controls-right">
+            <div class="voice-select-wrap" title="한국어 해설 음성 선택">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <select id="voiceSelect" class="voice-select" aria-label="한국어 음성 선택">
+                <option value="">기본 한국어 (ko-KR)</option>
+              </select>
+            </div>
+
+            <div class="rate-group" role="group" aria-label="재생 속도">
+              <button data-rate="0.85" type="button" class="rate-btn">0.85x</button>
+              <button data-rate="1.0" type="button" class="rate-btn active">1.0x</button>
+              <button data-rate="1.15" type="button" class="rate-btn">1.15x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-nav-row">
+          <button id="prevSpotNavBtn" type="button" class="spot-jump-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>이전 명소</span>
+          </button>
+          <button id="nextSpotNavBtn" type="button" class="spot-jump-btn">
+            <span>다음 명소</span>
+            <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- FULL INTERACTIVE TRANSCRIPT -->
+      <div class="transcript-section">
+        <div class="transcript-top">
+          <div class="transcript-title-wrap">
+            <svg class="svg-icon" style="color: var(--terracotta);" viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+            <h3 class="transcript-title">전체 도슨트 자막 대본</h3>
+            <span class="transcript-hint">(문장을 터치하면 해당 구간부터 읽어줍니다)</span>
+          </div>
+          <button id="copyScriptBtn" type="button" class="copy-btn">
+            <svg class="svg-icon" style="color: var(--gold);" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>대본 복사</span>
+          </button>
+        </div>
+
+        <div id="transcriptListContainer" class="transcript-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>2027 Europe Family Trip (Jan 30 – Feb 22) · 38 Spots Offline Audio &amp; Subtitle Docent</p>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL 1: LIVE WEBCAM VIEWFINDER
+  ========================================================================== -->
+  <div id="webcamModal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-panel-dark">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg class="svg-icon" style="color: var(--gold-light);" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>실시간 카메라 뷰파인더</span>
+        </div>
+        <button id="closeWebcamBtn" type="button" class="modal-close-btn" aria-label="닫기">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="webcam-stage">
+        <video id="webcamVideo" autoplay playsinline></video>
+        <div class="horseshoe-arch">
+          <span class="arch-hint">작품이나 건축물 디테일을 프레임 안에 맞춰주세요</span>
+        </div>
+      </div>
+      <div class="webcam-footer">
+        <span style="font-size: 12px; color: #CBD5E1;">촬영 즉시 AI 도슨트가 분석합니다</span>
+        <button id="snapPhotoBtn" type="button" class="play-btn" style="font-size: 0.82rem; padding: 0.52rem 1rem;">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>이 화면 촬영하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: VIEWING & OFFLINE TIPS
+  ========================================================================== -->
+  <div id="tipsModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg class="svg-icon" style="color: var(--terracotta);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>유럽 24일 오프라인 도슨트 이용 팁</span>
+        </div>
+        <button id="closeTipsBtn" type="button" class="modal-close-btn" aria-label="닫기">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <ul class="tips-list">
+        <li>
+          <span class="tips-num">01.</span>
+          <span><strong>100% 오프라인 작동:</strong> 외부 CDN이 전혀 없어 비행기 모드나 지하 궁전·석조 성당 안에서도 38개 명소 화면, 일러스트, 실시간 자막, 완주 체크가 깨지지 않습니다.</span>
+        </li>
+        <li>
+          <span class="tips-num">02.</span>
+          <span><strong>오프라인 한국어 음성 준비:</strong> 스마트폰 설정의 '글자 읽어주기(TTS)'에서 한국어 오프라인 음성 데이터를 미리 받아두면 데이터 없이도 자연스러운 목소리로 들을 수 있습니다.</span>
+        </li>
+        <li>
+          <span class="tips-num">03.</span>
+          <span><strong>촬영 금지 구역 에티켓:</strong> 프라도 미술관과 시스티나 성당 내부는 사진 촬영이 금지되어 있으므로 내장된 기본 도슨트와 실시간 자막을 이용해 주세요.</span>
+        </li>
+        <li>
+          <span class="tips-num">04.</span>
+          <span><strong>온라인 AI 사진 인식:</strong> 데이터가 연결된 곳에서는 카메라 촬영이나 앨범 선택으로 눈앞의 작품·타일·건축물을 찍어 맞춤 AI 해설을 바로 받을 수 있습니다.</span>
+        </li>
+      </ul>
+      <button id="confirmTipsBtn" type="button" class="modal-primary-btn">확인했습니다</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: GEMINI API KEY SETTINGS
+  ========================================================================== -->
+  <div id="apiKeyModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg class="svg-icon" style="color: var(--gold);" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Gemini API 키 설정</span>
+        </div>
+        <button id="closeApiKeyBtn" type="button" class="modal-close-btn" aria-label="닫기">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="api-info-box">
+        <p style="font-weight: 700; color: var(--navy); margin-bottom: 4px;">오프라인 / 온라인 안내</p>
+        <p>• <strong>38개 명소 기본 도슨트</strong>는 API 키와 인터넷 없이도 100% 무료로 작동합니다.</p>
+        <p>• 로컬 파일, GitHub Pages, Android WebView에서 <strong>온라인 사진 인식 AI</strong>를 사용할 때 본인의 Gemini API 키를 입력해 주세요. (현재 기기 localStorage에만 저장됩니다.)</p>
+      </div>
+      <label for="geminiApiKeyInput" style="font-size: 12px; font-weight: 700; color: var(--navy);">Gemini API Key</label>
+      <div class="api-input-wrap">
+        <input id="geminiApiKeyInput" type="password" class="api-input" placeholder="AIzaSy... (비워두면 기본 런타임 키 사용)" />
+        <button id="toggleApiKeyVisibilityBtn" type="button" class="api-eye-btn" aria-label="키 표시 전환">
+          <svg id="apiKeyEyeIcon" class="svg-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="modal-btn-row">
+        <button id="clearApiKeyBtn" type="button" class="modal-secondary-btn">초기화</button>
+        <button id="saveApiKeyBtn" type="button" class="modal-primary-btn">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast-box hidden" role="status" aria-live="polite">
+    <svg class="svg-icon" style="color: var(--gold-light);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <span id="toastMessage">알림</span>
+  </div>
+
+  <canvas id="imageProcessCanvas" class="hidden"></canvas>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. CITY GROUPS & ALL 38 EUROPE SPOTS DATA (SAFE DOUBLE QUOTES)
+      // =======================================================================
+      const CITY_GROUPS = [
+        { id: "all", label: "전체", flag: "🇪🇺" },
+        { id: "madrid", label: "마드리드·근교", flag: "🇪🇸" },
+        { id: "sevilla", label: "세비야", flag: "🇪🇸" },
+        { id: "andalusia", label: "론다·그라나다·말라가", flag: "🇪🇸" },
+        { id: "barcelona", label: "바르셀로나", flag: "🇪🇸" },
+        { id: "rome", label: "로마", flag: "🇮🇹" },
+        { id: "florence", label: "피렌체·피사", flag: "🇮🇹" },
+        { id: "paris", label: "파리", flag: "🇫🇷" }
+      ];
+
+      const ALL_SPOTS = [
+        // --- 마드리드·근교 (6곳) ---
+        {
+          id: "madrid_prado",
+          city: "madrid",
+          cityLabel: "마드리드·근교",
+          koreanTitle: "프라도 미술관",
+          localName: "Museo del Prado",
+          era: "1819년 개관 · 스페인 왕실 컬렉션",
+          badge: "세계 3대 미술관",
+          theme: "museum",
+          summary: "스페인 합스부르크·부르봉 왕실이 수집한 회화 걸작이 모인 세계 최고 수준의 미술관으로, 벨라스케스·고야·보스의 명화가 숨 쉽니다.",
+          viewingPoints: [
+            "벨라스케스 '시녀들' 거울 속 국왕 부부의 시선 찾기",
+            "고야의 '옷을 벗은 마하'와 말년의 '검은 그림' 연작",
+            "히에로니무스 보스의 환상적인 삼면화 '쾌락의 정원'"
+          ],
+          sentences: [
+            "지금 발걸음을 옮기신 곳은 루브르, 우피치와 함께 유럽 최고의 회화 전당으로 꼽히는 마드리드 '프라도 미술관'입니다.",
+            "가장 먼저 만나셔야 할 작품은 벨라스케스의 걸작 '시녀들'로, 캔버스 뒤 화가와 공주, 그리고 배경 거울 속 왕 부부의 시선이 관람객을 그림 안으로 끌어들입니다.",
+            "이어지는 전시실에서는 스페인 격동기를 기록한 프란시스코 고야의 화려한 궁정 초상화부터 강렬한 '검은 그림' 연작까지 한눈에 비교해 보실 수 있습니다.",
+            "네덜란드 화가 보스의 기상천외한 상상력이 담긴 '쾌락의 정원'과 엘 그레코의 신비로운 종교화 역시 프라도에서만 느낄 수 있는 전율을 선사합니다.",
+            "작품 수가 매우 방대하므로 벨라스케스와 고야, 루벤스의 핵심 전시실을 중심으로 여유롭게 그림과 눈을 맞추며 감상해 보세요."
+          ]
+        },
+        {
+          id: "madrid_palacio_real",
+          city: "madrid",
+          cityLabel: "마드리드·근교",
+          koreanTitle: "마드리드 왕궁",
+          localName: "Palacio Real de Madrid",
+          era: "18세기 바로크·신고전주의 왕궁",
+          badge: "서유럽 최대 왕궁",
+          theme: "palace",
+          summary: "3,400여 개의 방을 보유한 서유럽 최대 규모의 왕궁으로, 화려한 대리석 계단과 왕좌의 방, 스트라디바리우스 악기 컬렉션이 압권입니다.",
+          viewingPoints: [
+            "대리석 중앙 계단과 티에폴로가 그린 웅장한 천장 프레스코화",
+            "화려한 로코코 양식의 '가스파리니의 방'과 붉은 벨벳 왕좌의 방",
+            "세계 유일의 장식용 스트라디바리우스 현악 4중주와 왕실 무기고"
+          ],
+          sentences: [
+            "드넓은 아르메리아 광장 앞에 순백의 화강암 자태로 우뚝 서 있는 '마드리드 왕궁'에 도착하셨습니다.",
+            "1734년 옛 무어인 요새가 화재로 소실된 자리에 펠리페 5세가 프랑스 베르사유 궁전을 모델로 삼아 세운 서유럽 최대 규모의 궁전입니다.",
+            "궁전 내부로 들어서시면 웅장한 중앙 대리석 계단과 거장 티에폴로의 천장 벽화, 그리고 실크 벽지와 샹들리에가 방문객의 시선을 단번에 사로잡습니다.",
+            "특히 세계 유일의 장식용 스트라디바리우스 현악 4중주 컬렉션과 중세 기사들의 갑옷이 가득한 왕실 무기고는 가족 모두에게 흥미로운 볼거리입니다.",
+            "관람을 마치신 뒤 왕궁 바로 맞은편 알무데나 대성당과 서쪽 사바티니 정원까지 둘러보며 마드리드 왕실의 기품을 천천히 느껴보세요."
+          ]
+        },
+        {
+          id: "madrid_plaza_mayor_san_miguel",
+          city: "madrid",
+          cityLabel: "마드리드·근교",
+          koreanTitle: "마요르 광장 & 산 미겔 시장",
+          localName: "Plaza Mayor & Mercado de San Miguel",
+          era: "17세기 합스부르크 광장 · 1916년 철제 미식 시장",
+          badge: "마드리드의 심장과 미식",
+          theme: "plaza",
+          summary: "237개의 발코니가 사방을 감싸는 400년 역사의 마요르 광장과, 바로 옆 철제 유리 지붕 아래 스페인 전역의 타파스가 모인 산 미겔 시장입니다.",
+          viewingPoints: [
+            "마요르 광장 중앙 펠리페 3세 기마상과 벽화가 그려진 '빵의 집'",
+            "광장 아치 아래 노포에서 맛보는 오징어 튀김 샌드위치 '보카디요'",
+            "1916년 철골 유리 건축물 산 미겔 시장의 하몽·올리브·해산물 타파스"
+          ],
+          sentences: [
+            "마드리드 구시가지의 심장부이자 400년 동안 시민들의 희로애락이 담긴 거대한 사각형 광장, '마요르 광장'에 오신 것을 환영합니다.",
+            "1619년 펠리페 3세 시대에 완성된 이곳은 과거 국왕의 대관식과 축제, 투우 경기까지 열렸던 스페인 역사의 생생한 무대였습니다.",
+            "광장을 둘러싼 3층 붉은 건물에는 무려 237개의 발코니가 열려 있으며, 북쪽 '빵의 집' 외벽에는 신화 속 인물들이 화려하게 그려져 있습니다.",
+            "서쪽 아치를 빠져나와 1분만 걸으면 1916년에 지어진 아름다운 철골 유리 건물 '산 미겔 시장'이 활기찬 모습으로 맞이해 줍니다.",
+            "스페인 전역의 하몽과 치즈, 올리브, 해산물 타파스를 한자리에서 맛보며 마드리드 여행의 즐거운 에너지를 채워보세요."
+          ]
+        },
+        {
+          id: "madrid_retiro",
+          city: "madrid",
+          cityLabel: "마드리드·근교",
+          koreanTitle: "레티로 공원",
+          localName: "Parque del Buen Retiro",
+          era: "17세기 왕실 정원 · 유네스코 세계유산",
+          badge: "마드리드의 초록 허파",
+          theme: "garden",
+          summary: "스페인 왕실의 휴양 정원에서 시민들의 쉼터가 된 마드리드 최대 공원입니다. 수정궁(팔라시오 데 크리스탈)과 알폰소 12세 호수가 어우러집니다.",
+          viewingPoints: [
+            "철골과 투명 유리로 지어진 온실형 예술 공간 '수정궁(크리스탈 궁전)'",
+            "알폰소 12세 기념비와 나룻배가 떠다니는 대연못 산책로",
+            "프라도 미술관 관람 후 여유롭게 쉬어가기 좋은 장미 정원과 조각상"
+          ],
+          sentences: [
+            "분주한 마드리드 도심 한가운데 푸른 숨결을 불어넣어 주는 왕실 출신의 거대한 공원, '레티로 공원'에 들어오셨습니다.",
+            "원래 17세기 펠리페 4세와 왕실 가족들만 출입하던 휴양 별궁 정원이었으나, 19세기 후반 시민들에게 개방되며 마드리드에서 가장 사랑받는 쉼터가 되었습니다.",
+            "공원 중앙의 넓은 인공 호수 뒤편에는 반원형 열주와 알폰소 12세 기마상이 우뚝 서 있어 평화로운 보트 풍경을 완성합니다.",
+            "호수에서 남쪽으로 조금 걸어가시면 1887년 만국박람회를 위해 철골과 유리로만 지은 보석 같은 '수정궁'이 연못과 어우러져 환상적인 자태를 뽐냅니다.",
+            "햇살이 투명하게 쏟아지는 수정궁 앞 연못가에서 잠시 걸음을 멈추고, 프라도 미술관의 여운을 가족과 함께 나눠보세요."
+          ]
+        },
+        {
+          id: "madrid_segovia",
+          city: "madrid",
+          cityLabel: "마드리드·근교",
+          koreanTitle: "세고비아 로마 수도교 & 알카사르",
+          localName: "Acueducto & Alcázar de Segovia",
+          era: "서기 1세기 로마 공학 · 12세기 동화 속 성채",
+          badge: "2천 년 아치 & 백설공주 성",
+          theme: "bridge",
+          summary: "접착제 없이 화강암의 무게만으로 2천 년을 버틴 로마 수도교와, 절벽 끝 뾰족한 청회색 첨탑으로 디즈니 백설공주 성의 모델이 된 알카사르입니다.",
+          viewingPoints: [
+            "시멘트 없이 2만여 개의 화강암 블록을 맞물려 쌓은 높이 28.5m 수도교",
+            "절벽 끝 범선의 뱃머리처럼 솟아오른 세고비아 알카사르의 첨탑 실루엣",
+            "이사벨 1세 여왕의 대관식이 열린 '왕들의 방'과 후안 2세 탑 파노라마"
+          ],
+          sentences: [
+            "마드리드 근교에서 가장 극적인 역사 풍경을 만날 수 있는 천년 고도 세고비아의 두 상징, '로마 수도교'와 '알카사르'입니다.",
+            "서기 1세기 말 트라야누스 황제 시대에 건설된 로마 수도교는 시멘트를 단 한 방울도 쓰지 않고 오직 돌의 무게와 아치의 역학만으로 2천 년을 버텨낸 공학의 기적입니다.",
+            "수도교 아래를 지나 구시가지 언덕길 서쪽 끝에 다다르면, 두 강이 합류하는 가파른 바위 절벽 위에 동화 같은 '세고비아 알카사르'가 모습을 드러냅니다.",
+            "1474년 이사벨 1세 여왕이 대관식을 치른 역사의 현장이자, 뾰족한 청회색 슬레이트 첨탑 덕분에 월트 디즈니가 '백설공주 성'의 영감을 얻은 성채입니다.",
+            "수도교 전망대에서 아치의 장엄함을 감상하시고, 알카사르 탑에 올라 끝없이 펼쳐진 카스티야 평원을 한눈에 담아보세요."
+          ]
+        },
+        {
+          id: "madrid_toledo",
+          city: "madrid",
+          cityLabel: "마드리드·근교",
+          koreanTitle: "톨레도 대성당 & 구시가지",
+          localName: "Catedral de Toledo & Casco Histórico",
+          era: "13~15세기 스페인 고딕 · 세 문화의 고도",
+          badge: "스페인 가톨릭 총본산",
+          theme: "cathedral",
+          summary: "타호 강이 감싸 안은 스페인의 옛 수도 톨레도! 압도적인 황금 제단과 엘 그레코 명화가 걸린 대성당, 그리고 강 건너 미라도르 델 바예 전망이 절경입니다.",
+          viewingPoints: [
+            "예수의 생애를 황금 조각으로 새긴 중앙 대제단과 빛의 걸작 '트란스파렌테'",
+            "대성당 성구실에 걸린 거장 엘 그레코와 고야의 진품 명화 컬렉션",
+            "타호 강 건너 '미라도르 델 바예' 전망대에서 바라보는 중세 도시 파노라마"
+          ],
+          sentences: [
+            "중세의 시간이 그대로 멈춘 듯한 스페인의 옛 수도이자 기독교·이슬람·유대교 세 문화가 공존했던 고도 '톨레도'에 오셨습니다.",
+            "구시가지 언덕 중심에 우뚝 솟은 '톨레도 대성당'은 1226년 착공해 266년에 걸쳐 완성된 스페인 고딕 건축의 최고봉이자 가톨릭 수좌 대성당입니다.",
+            "성당 내부의 거대한 황금 중앙 제단과, 천장을 뚫어 자연광이 대리석 천사 조각 위로 쏟아지게 만든 '트란스파렌테'는 경외감을 자아냅니다.",
+            "또한 성구실에는 톨레도를 깊이 사랑했던 거장 엘 그레코의 걸작 '그리스도의 수의를 벗김'을 비롯해 수많은 명화가 걸려 있습니다.",
+            "미로 같은 중세 골목을 산책한 뒤 타호 강 건너 '미라도르 델 바예' 전망대에 서시면 황토빛 요새 도시 톨레도가 한 폭의 그림처럼 펼쳐집니다."
+          ]
+        },
+
+        // --- 세비야 (5곳) ---
+        {
+          id: "sevilla_alcazar",
+          city: "sevilla",
+          cityLabel: "세비야",
+          koreanTitle: "세비야 알카사르 (처녀들의 안뜰 · 대사의 방 · 정원)",
+          localName: "Real Alcázar de Sevilla",
+          era: "14세기 무데하르 양식 · 유럽 최고령 현역 왕궁",
+          badge: "무데하르 예술의 정수",
+          theme: "palace",
+          summary: "이슬람 장인의 석고 세공과 기독교 왕국의 건축이 결합된 무데하르 걸작입니다. 처녀들의 안뜰, 황금 돔 대사의 방, 지하 수조와 왕실 정원이 이어집니다.",
+          viewingPoints: [
+            "처녀들의 안뜰 수면에 비치는 24개 다엽 아치와 예세리아 석고 세공",
+            "대사의 방 천장을 수놓은 황금 반구형 삼나무 돔(Media Naranja)",
+            "마리아 데 파디야 지하 수조와 오렌지 나무·공작새가 노니는 왕실 정원"
+          ],
+          sentences: [
+            "유럽에서 현재까지 왕실이 사용하는 궁전 중 가장 오랜 역사를 간직한 안달루시아의 보석, '세비야 알카사르'에 입장하셨습니다.",
+            "1360년대 페드로 1세는 그라나다 알함브라의 이슬람 장인들을 초빙해 기독교 왕궁 속에 이슬람의 화려한 미학을 녹여낸 무데하르 양식을 완성했습니다.",
+            "궁전의 심장부 '처녀들의 안뜰'에서는 고요한 연못 위로 레이스처럼 정교한 석고 세공과 아랍어·카스티야 문장이 공존하는 아줄레주 타일을 만날 수 있습니다.",
+            "이어지는 '대사의 방' 천장에는 수천 개의 삼나무 조각과 금박으로 밤하늘의 우주를 형상화한 황금 목조 돔 '미디어 나란하'가 압도적인 위엄을 뽐냅니다.",
+            "신비로운 마리아 데 파디야 지하 목욕탕을 지나 수성 연못과 공작새가 거니는 드넓은 왕실 정원까지 천천히 산책하며 천 년의 시간 여행을 만끽해 보세요."
+          ]
+        },
+        {
+          id: "sevilla_cathedral",
+          city: "sevilla",
+          cityLabel: "세비야",
+          koreanTitle: "세비야 대성당 & 히랄다 탑",
+          localName: "Catedral de Sevilla & La Giralda",
+          era: "15~16세기 고딕 대성당 · 12세기 이슬람 첨탑",
+          badge: "세계 최대 고딕 성당",
+          theme: "cathedral",
+          summary: "옛 이슬람 대모스크 터 위에 세워진 세계 최대 고딕 대성당입니다. 네 왕이 떠받든 콜럼버스의 묘와 35개 경사로로 오르는 104m 히랄다 탑이 상징적입니다.",
+          viewingPoints: [
+            "스페인 옛 네 왕국의 왕들이 어깨에 메고 있는 크리스토퍼 콜럼버스의 묘",
+            "44년간 황금으로 조각한 높이 20m 규모의 세계 최대 목조 중앙 제단",
+            "계단 대신 말을 타고 오르던 35개 경사로를 따라 오르는 히랄다 종탑"
+          ],
+          sentences: [
+            "고딕 양식으로는 세계 최대 규모를 자랑하는 웅장한 '세비야 대성당'과 '히랄다 탑'에 도착하셨습니다.",
+            "1401년 세비야 성직자들은 후세 사람들이 미쳤다고 여길 만큼 거대한 성당을 짓자는 선언과 함께 옛 이슬람 모스크 자리에 이 성당을 세웠습니다.",
+            "성당 내부에서 가장 먼저 시선을 끄는 곳은 스페인의 옛 네 왕국을 상징하는 네 명의 왕이 어깨에 메고 있는 크리스토퍼 콜럼버스의 웅장한 관입니다.",
+            "중앙 제단에는 무려 1천여 개의 성서 인물이 황금으로 조각된 세계 최대 규모의 목조 제단화가 찬란한 빛을 발하고 있습니다.",
+            "성당 옆 높이 104미터 히랄다 탑은 계단 대신 완만한 35개 경사로로 이어져 있어, 정상에 오르면 세비야 구시가지의 붉은 지붕이 파노라마처럼 펼쳐집니다."
+          ]
+        },
+        {
+          id: "sevilla_plaza_espana",
+          city: "sevilla",
+          cityLabel: "세비야",
+          koreanTitle: "스페인 광장",
+          localName: "Plaza de España de Sevilla",
+          era: "1929년 이베로-아메리카 박람회 · 네오 무데하르",
+          badge: "세비야 최고의 포토존",
+          theme: "plaza",
+          summary: "마리아 루이사 공원 자락에 반원형으로 펼쳐진 스페인에서 가장 화려한 광장입니다. 48개 지방의 역사를 담은 타일 벤치와 운하, 도자기 다리가 황홀합니다.",
+          viewingPoints: [
+            "스페인 48개 주의 지도와 역사 장면이 그려진 아줄레주 타일 벤치",
+            "스페인 옛 4대 왕국을 상징하는 반원형 운하 위의 4개 도자기 다리",
+            "광장 회랑에서 울려 퍼지는 열정적인 거리 플라멩코 공연과 노을빛"
+          ],
+          sentences: [
+            "스페인 전역의 광장 중 가장 압도적인 아름다움을 자랑하는 '세비야 스페인 광장'에 오셨습니다.",
+            "1929년 이베로-아메리카 박람회의 주 전시관으로 건축가 아니발 곤살레스가 르네상스와 안달루시아 무데하르 양식을 결합해 탄생시켰습니다.",
+            "건물이 거대한 반원형으로 양팔을 벌린 모습은 스페인이 아메리카 대륙의 옛 식민지 국가들을 따뜻하게 포옹한다는 의미를 담고 있습니다.",
+            "외벽을 따라 걸으면 스페인 48개 지방의 문장과 역사 장면이 알록달록한 아줄레주 타일로 장식된 벤치가 알파벳 순서대로 이어집니다.",
+            "해 질 녘 붉은 벽돌과 푸른 도자기 난간 위로 황금빛 노을이 내려앉고 플라멩코 기타 소리가 울려 퍼질 때 세비야의 가장 마법 같은 순간을 만나게 됩니다."
+          ]
+        },
+        {
+          id: "sevilla_metropol_parasol",
+          city: "sevilla",
+          cityLabel: "세비야",
+          koreanTitle: "메트로폴 파라솔 (세타스)",
+          localName: "Metropol Parasol · Las Setas",
+          era: "2011년 완공 · 위르겐 마이어 현대 목조 건축",
+          badge: "세계 최대 목조 구조물",
+          theme: "plaza",
+          summary: "거대한 버섯 여섯 송이가 구시가지 하늘을 떠받드는 세계 최대 목조 건축물입니다. 지하 로마 유적 박물관과 물결치는 옥상 산책로 야경이 매력적입니다.",
+          viewingPoints: [
+            "핀란드산 자작나무를 벌집 격자로 엮은 높이 28m 거대 파라솔 구조",
+            "지하층 '안티콰리움'에 그대로 보존된 로마 시대 모자이크 유적",
+            "물결치는 250m 옥상 전망 산책로에서 감상하는 일몰과 오로라 조명"
+          ],
+          sentences: [
+            "고풍스러운 세비야 구시가지 한복판에 미래적인 곡선으로 펼쳐진 이곳은 '세비야의 버섯'이라는 애칭의 '메트로폴 파라솔'입니다.",
+            "독일 건축가 위르겐 마이어가 설계해 2011년 완공했으며, 3천 개 이상의 자작나무 벌집 격자로 엮어 만든 세계 최대 규모의 목조 구조물입니다.",
+            "원래 주차장 공사 중 고대 로마 시대 유적이 발견되면서, 지하 유적을 보존하고 시민들의 그늘 쉼터를 만들기 위해 탄생한 특별한 건축물입니다.",
+            "엘리베이터를 타고 높이 28미터 꼭대기로 올라가면 거대한 목조 우산 위를 구불구불 걷는 250미터 길이의 공중 산책로가 펼쳐집니다.",
+            "저녁에는 형형색색의 LED 오로라 조명이 목조 격자 사이로 춤을 추며 히랄다 탑과 어우러진 세비야의 환상적인 야경을 선물합니다."
+          ]
+        },
+        {
+          id: "sevilla_torre_del_oro",
+          city: "sevilla",
+          cityLabel: "세비야",
+          koreanTitle: "황금의 탑 & 과달키비르 강",
+          localName: "Torre del Oro & Río Guadalquivir",
+          era: "1220년 완공 · 알모하드 왕조 12각형 망루",
+          badge: "대항해 시대의 관문",
+          theme: "tower",
+          summary: "과달키비르 강변을 지키던 12각형 이슬람 방어 탑으로, 대항해 시대 신대륙 보물을 보관하던 전설을 품고 있습니다. 강변 노을 산책이 일품입니다.",
+          viewingPoints: [
+            "12각형 하단과 원통형 상단이 어우러진 13세기 이슬람 방어 망루",
+            "내부 해양 박물관에 전시된 대항해 시대 범선 모형과 고지도",
+            "황금의 탑에서 트리아나 다리까지 이어지는 과달키비르 강변 산책"
+          ],
+          sentences: [
+            "세비야를 가로지르는 유유한 과달키비르 강변에 우아한 12각형 자태로 서 있는 '황금의 탑', 토레 델 오로에 도착하셨습니다.",
+            "1220년 이슬람 알모하드 왕조가 강을 거슬러 침입하는 적선을 막기 위해 세운 망루로, 반대편 강둑과 거대한 쇠사슬을 연결해 통행을 통제했습니다.",
+            "과거 탑 외벽을 덮었던 황금빛 타일이 강물에 반사되어 빛났다는 설과, 대항해 시대 신대륙에서 실어 온 황금을 보관했다는 전설이 함께 전해집니다.",
+            "탑 내부는 아담한 해양 박물관으로 꾸며져 있어 마젤란과 콜럼버스 시대의 정교한 범선 모형과 나침반, 오래된 항해도를 구경할 수 있습니다.",
+            "해 질 녘 강변을 따라 트리아나 다리 쪽으로 천천히 걸으며 물결 위로 금빛으로 부서지는 세비야의 평온한 저녁 풍경을 즐겨보세요."
+          ]
+        },
+
+        // --- 론다·그라나다·말라가 (5곳) ---
+        {
+          id: "andalusia_ronda",
+          city: "andalusia",
+          cityLabel: "론다·그라나다·말라가",
+          koreanTitle: "론다 누에보 다리 & 타호 협곡",
+          localName: "Puente Nuevo & El Tajo de Ronda",
+          era: "1793년 완공 · 높이 98m 절벽 아치교",
+          badge: "하늘 위의 절벽 도시",
+          theme: "bridge",
+          summary: "깊이 120m의 아찔한 타호 협곡을 가로지르며 신·구시가지를 잇는 론다의 상징입니다. 헤밍웨이가 사랑한 절벽 마을의 장엄한 풍광을 품고 있습니다.",
+          viewingPoints: [
+            "42년의 난공사 끝에 완성된 높이 98m 누에보 다리와 중앙 감옥 창문",
+            "협곡 아래 트레일 전망대에서 올려다보는 다리와 하얀 절벽 집 전경",
+            "스페인 근대 투우의 발상지 론다 투우장과 절벽 끝 파라도르 전망"
+          ],
+          sentences: [
+            "마치 천 길 낭떠러지 위에 붓으로 그려 넣은 듯한 안달루시아의 보석, 절벽의 도시 '론다'의 누에보 다리 앞에 서 계십니다.",
+            "과달레빈 강이 깎아 만든 깊이 120미터의 '엘 타호 협곡'이 도시를 둘로 가르자, 신시가지와 구시가지를 잇기 위해 무려 42년간의 난공사 끝에 1793년 완공되었습니다.",
+            "다리 중앙 아치 위의 작은 방은 과거 죄수들을 가두던 감옥이자 스페인 내전 시기의 아픈 역사를 간직한 공간입니다.",
+            "대문호 어니스트 헤밍웨이는 사랑하는 사람과 도망치기에 가장 로맨틱한 곳이라며 론다를 극찬했고 소설 '누구를 위하여 종은 울리나'에 담아냈습니다.",
+            "다리 위에서 협곡 아래를 내려다본 뒤 서쪽 내리막길 전망대로 내려가 거대한 석조 아치와 절벽 마을이 어우러진 장관을 꼭 사진에 담아보세요."
+          ]
+        },
+        {
+          id: "andalusia_alhambra",
+          city: "andalusia",
+          cityLabel: "론다·그라나다·말라가",
+          koreanTitle: "알함브라 궁전 (나스르 궁전)",
+          localName: "Palacios Nazaríes · La Alhambra",
+          era: "13~14세기 나스르 왕조 · 이슬람 건축 최고봉",
+          badge: "붉은 성의 백미",
+          theme: "palace",
+          summary: "이베리아 반도 최후의 이슬람 왕국 나스르 왕조가 남긴 지상 최고의 궁전입니다. 아라야네스 안뜰 거울 연못, 12마리 사자 분수, 무카르나스 돔이 신비롭습니다.",
+          viewingPoints: [
+            "코마레스 탑이 수면에 완벽히 반사되는 '아라야네스(천금목)의 안뜰'",
+            "124개 대리석 기둥과 12마리 사자 분수가 있는 '사자의 안뜰'",
+            "5천여 개의 석고 벌집 조각이 쏟아지는 '두 자매의 방' 무카르나스 돔"
+          ],
+          sentences: [
+            "스페인 이슬람 800년 역사의 마지막 찬란한 불꽃이자 세상에서 가장 섬세한 궁전, 그라나다 '알함브라 나스르 궁전'에 들어서셨습니다.",
+            "아랍어로 붉은 성을 뜻하는 알함브라는 겉은 투박한 요새지만 안으로 들어서는 순간 천국의 궁전을 옮겨 놓은 듯한 황홀경이 펼쳐집니다.",
+            "먼저 '아라야네스의 안뜰'에서는 잔물결 하나 없는 초록 연못이 코마레스 탑을 거울처럼 비추어 이슬람 건축의 빛과 물의 미학을 보여줍니다.",
+            "이어지는 '사자의 안뜰'에서는 124개의 가느다란 대리석 기둥이 야자수 숲처럼 회랑을 이루고 중앙에는 12마리 사자 조각상이 분수를 떠받치고 있습니다.",
+            "옆방 '두 자매의 방' 천장을 올려다보시면 5천 개가 넘는 석고 종유석 조각 '무카르나스'가 빛의 각도에 따라 우주의 신비를 연출합니다."
+          ]
+        },
+        {
+          id: "andalusia_generalife",
+          city: "andalusia",
+          cityLabel: "론다·그라나다·말라가",
+          koreanTitle: "헤네랄리페 정원",
+          localName: "Jardines del Generalife",
+          era: "14세기 나스르 왕조 · 술탄의 여름 별궁",
+          badge: "지상의 물의 낙원",
+          theme: "garden",
+          summary: "그라나다 술탄들이 궁정의 번잡함과 여름 더위를 피해 쉬던 물의 별궁입니다. 아치형 분수가 교차하는 수로의 안뜰과 물의 계단이 청량함을 전합니다.",
+          viewingPoints: [
+            "양쪽에서 뿜어져 나온 물줄기가 아치를 이루는 '수로의 안뜰'",
+            "돌계단 난간 홈을 따라 시에라 네바다의 맑은 물이 흐르는 '물의 계단'",
+            "사이프러스 나무 터널 너머로 바라보는 붉은 알함브라 궁전 전경"
+          ],
+          sentences: [
+            "나스르 궁전의 화려한 여운을 안고 사이프러스 가로수길을 지나오시면, 술탄들의 여름 별궁 '헤네랄리페 정원'이 펼쳐집니다.",
+            "아랍어로 건축가의 정원 또는 가장 높은 낙원을 뜻하는 이곳은 건조한 땅에 물의 기적을 불어넣은 이슬람 조경 예술의 결정판입니다.",
+            "하이라이트인 '수로의 안뜰'에서는 길게 뻗은 연못 양옆에서 가느다란 물줄기가 아치 모양으로 교차하며 청량한 물소리로 귀를 정화해 줍니다.",
+            "위쪽 정원으로 오르는 '물의 계단'은 돌난간 홈을 따라 시에라 네바다 산맥의 맑은 시냇물이 졸졸 흐르도록 만들어 걷는 내내 손을 적실 수 있었습니다.",
+            "정원 테라스에서 건너편 알함브라의 붉은 성벽과 눈 덮인 시에라 네바다 설산을 바라보며 그라나다 왕실의 평온한 시간을 만끽해 보세요."
+          ]
+        },
+        {
+          id: "andalusia_albaicin",
+          city: "andalusia",
+          cityLabel: "론다·그라나다·말라가",
+          koreanTitle: "알바이신 지구 & 산 니콜라스 전망대",
+          localName: "Albaicín & Mirador de San Nicolás",
+          era: "유네스코 세계유산 · 중세 이슬람 하얀 미로 마을",
+          badge: "세계 최고의 일몰 & 야경",
+          theme: "plaza",
+          summary: "알함브라 맞은편 언덕의 천년 이슬람 구시가지 알바이신과, 시에라 네바다 설산을 배경으로 붉은 알함브라가 보석처럼 빛나는 산 니콜라스 전망대입니다.",
+          viewingPoints: [
+            "하얀 벽과 돌바닥, 향긋한 아랍 찻집이 이어지는 알바이신 미로 골목",
+            "산 니콜라스 전망대에서 마주하는 시에라 네바다 설산과 알함브라 정면 뷰",
+            "해 질 녘 거리 악사의 스페인 기타 선율과 함께 붉게 물드는 알함브라 야경"
+          ],
+          sentences: [
+            "알함브라 궁전 맞은편 언덕 위, 중세 이슬람 시대의 하얀 집과 돌길이 미로처럼 이어진 유네스코 세계유산 '알바이신 지구'입니다.",
+            "언덕 꼭대기의 '산 니콜라스 전망대'에 도착하시는 순간, 왜 전 세계 여행자들이 저녁마다 이곳으로 모여드는지 단번에 알게 되십니다.",
+            "정면으로 거대한 붉은 성 알함브라 궁전 전체가 한눈에 펼쳐지고, 그 뒤편으로 하얀 눈을 머금은 시에라 네바다 산맥이 병풍처럼 둘러쳐져 있습니다.",
+            "빌 클린턴 전 미국 대통령이 세상에서 가장 아름다운 일몰이라 극찬했을 만큼, 해가 지며 황금빛 조명이 하나둘 켜지는 순간은 깊은 감동을 줍니다.",
+            "전망대 돌담에 기대어 거리 악사의 '알함브라 궁전의 추억' 기타 선율을 들으며 그라나다의 잊지 못할 밤을 가족과 함께 기록해 보세요."
+          ]
+        },
+        {
+          id: "andalusia_malaga",
+          city: "andalusia",
+          cityLabel: "론다·그라나다·말라가",
+          koreanTitle: "말라가 알카사바 & 피카소 미술관",
+          localName: "Alcazaba de Málaga & Museo Picasso",
+          era: "11세기 이슬람 궁전 요새 · 피카소의 고향",
+          badge: "지중해 태양과 피카소",
+          theme: "museum",
+          summary: "따뜻한 지중해 햇살이 가득한 피카소의 고향 말라가! 로마 원형극장 위 11세기 알카사바 요새와, 피카소의 전 생애 작품을 만나는 피카소 미술관이 이어집니다.",
+          viewingPoints: [
+            "말라가 알카사바 발치에 그대로 보존된 서기 1세기 로마 원형극장",
+            "이중 성벽과 오렌지 나무 안뜰, 지중해 항구가 내려다보이는 알카사바 전망",
+            "부에나비스타 궁전에 꾸며진 피카소 미술관의 초기작부터 말년 걸작"
+          ],
+          sentences: [
+            "안달루시아 내륙의 고도들을 지나 마침내 태양의 해안 코스타 델 솔의 푸른 지중해를 만나는 항구 도시 '말라가'에 오셨습니다.",
+            "도심 언덕의 '말라가 알카사바'는 11세기 이슬람 왕조가 지중해를 방어하기 위해 세운 요새이자 우아한 궁전으로, 작은 알함브라라는 별명을 지니고 있습니다.",
+            "입구 바로 아래에는 서기 1세기 로마 원형극장이 나란히 붙어 있어 로마와 이슬람의 천년 역사가 한 시야에 겹쳐지는 독특한 장관을 연출합니다.",
+            "걸어서 5분 거리의 '말라가 피카소 미술관'에서는 거장 파블로 피카소가 어린 시절 그린 사실화부터 입체주의, 도자기, 말년의 자유로운 화풍까지 200여 점을 만날 수 있습니다.",
+            "관람 후에는 말라가 항구 무에예 우노 산책로에서 따스한 2월의 지중해 바람을 맞으며 안달루시아 여정의 여유를 만끽해 보세요."
+          ]
+        },
+
+        // --- 바르셀로나 (5곳) ---
+        {
+          id: "bcn_sagrada_familia",
+          city: "barcelona",
+          cityLabel: "바르셀로나",
+          koreanTitle: "사그라다 파밀리아",
+          localName: "Basílica de la Sagrada Família",
+          era: "1882년 착공 · 안토니 가우디 모더니즘 걸작",
+          badge: "가우디 최후의 역작",
+          theme: "cathedral",
+          summary: "안토니 가우디가 생애 마지막 43년을 바친 성가족 대성당입니다. 자연의 나무를 본뜬 돌의 숲 기둥과 형형색색 스테인드글라스의 빛이 경이롭습니다.",
+          viewingPoints: [
+            "가우디 생전에 직접 완성한 생동감 넘치는 동쪽 '탄생의 파사드'",
+            "날카로운 직선으로 예수의 고난을 표현한 서쪽 '수난의 파사드'",
+            "나뭇가지처럼 뻗은 내부 기둥과 동쪽(푸른빛)·서쪽(붉은빛) 스테인드글라스"
+          ],
+          sentences: [
+            "1882년 첫 삽을 뜬 이래 140년 넘게 공사가 이어지며 인류 건축사의 기적을 써 내려가고 있는 안토니 가우디의 역작, '사그라다 파밀리아'입니다.",
+            "가우디는 직선은 인간의 선이고 곡선은 신의 선이라는 철학 아래, 자연 속의 나무와 뼈, 조개껍데기에서 완벽한 건축 구조의 해답을 찾아냈습니다.",
+            "동쪽 '탄생의 파사드'는 가우디가 생전 직접 완성해 수많은 동식물과 천사가 생동감 넘치게 새겨져 있으며, 서쪽 '수난의 파사드'는 강렬한 대비로 고난을 표현합니다.",
+            "성당 내부로 들어서는 순간, 거대한 돌기둥들이 하늘을 향해 나뭇가지처럼 갈라지며 햇빛이 스며드는 울창한 '돌의 숲' 속에 들어온 듯한 전율을 느끼게 됩니다.",
+            "동쪽의 시원한 청록빛과 서쪽의 따스한 주황·붉은빛이 시시각각 교차하는 스테인드글라스의 빛의 교향곡을 고개를 들고 온몸으로 감상해 보세요."
+          ]
+        },
+        {
+          id: "bcn_park_guell",
+          city: "barcelona",
+          cityLabel: "바르셀로나",
+          koreanTitle: "구엘 공원",
+          localName: "Park Güell",
+          era: "1900~1914년 · 가우디 트렌카디스 모자이크",
+          badge: "동화 속 타일 정원",
+          theme: "garden",
+          summary: "가우디와 후원자 구엘이 꿈꿨던 친환경 주택 단지가 바르셀로나 최고의 공원으로 남았습니다. 도마뱀 분수 '엘 드락'과 물결치는 타일 벤치가 압권입니다.",
+          viewingPoints: [
+            "깨진 도자기 타일(트렌카디스)로 빚은 공원의 마스코트 도마뱀 '엘 드락'",
+            "86개의 도리아식 기둥이 광장을 떠받치는 '백주의 방(히포스틸라 홀)'",
+            "세계에서 가장 긴 인체공학적 물결 벤치와 바르셀로나·지중해 파노라마"
+          ],
+          sentences: [
+            "마치 동화 속 과자 집이 현실에 나타난 듯한 환상적인 공간, 안토니 가우디의 '구엘 공원'에 오신 것을 환영합니다.",
+            "원래 부유층을 위한 60채 규모의 친환경 주택 단지로 기획되었으나 분양에 실패하면서 결국 바르셀로나 시민과 여행자를 위한 최고의 공원으로 재탄생했습니다.",
+            "정문 계단을 오르시면 깨진 도자기 타일을 이어 붙이는 가우디 특유의 '트렌카디스' 기법으로 만든 도마뱀 분수 '엘 드락'이 반갑게 맞이합니다.",
+            "계단 위 '백주의 방'을 받치는 86개 기둥 위로 올라서면, 노동자가 석고 위에 직접 앉아 본을 떠 만든 인체공학적 물결 타일 벤치가 광장을 감싸고 있습니다.",
+            "벤치에 잠시 앉아 동화 같은 두 채의 경비실 지붕 너머로 사그라다 파밀리아와 푸른 지중해가 어우러진 전망을 여유롭게 감상해 보세요."
+          ]
+        },
+        {
+          id: "bcn_casa_batllo_mila",
+          city: "barcelona",
+          cityLabel: "바르셀로나",
+          koreanTitle: "카사 바트요 & 카사 밀라",
+          localName: "Casa Batlló & Casa Milà",
+          era: "1904~1912년 · 그라시아 거리 모더니즘 저택",
+          badge: "가우디의 두 걸작 저택",
+          theme: "palace",
+          summary: "그라시아 대로를 빛내는 가우디의 두 대표 주택입니다. 지중해 물결과 용의 비늘을 닮은 카사 바트요, 거대한 석회암 파도 같은 카사 밀라를 비교해 보세요.",
+          viewingPoints: [
+            "카사 바트요의 해골 모양 발코니와 용의 등뼈를 닮은 알록달록한 지붕",
+            "위에서 아래로 갈수록 옅어지는 카사 바트요 내부의 푸른 타일 채광 우물",
+            "카사 밀라(라 페드레라)의 물결치는 석조 외벽과 기사 투구 모양 옥상 굴뚝"
+          ],
+          sentences: [
+            "바르셀로나에서 가장 우아한 그라시아 대로를 걷다 보면 건물이 살아 숨 쉬는 듯한 가우디의 두 걸작, '카사 바트요'와 '카사 밀라'를 나란히 만나게 됩니다.",
+            "먼저 '카사 바트요'는 바다의 물결과 카탈루냐 수호성인 성 조르디의 용 퇴치 전설을 담아내어, 해골 모양 발코니와 무지갯빛 용 비늘 지붕이 시선을 사로잡습니다.",
+            "도보 5분 거리의 '카사 밀라'는 바위 채석장 같다고 해서 '라 페드레라'라는 별명이 붙은 가우디 최후의 민간 주택입니다.",
+            "건물 외벽에 단 하나의 직선도 쓰지 않고 거대한 석회암이 파도처럼 출렁이게 설계했으며, 기둥 구조 덕분에 내부 공간을 자유롭게 배치한 혁신적 건축물입니다.",
+            "특히 카사 밀라 옥상의 중세 기사 투구를 닮은 30여 개의 기묘한 굴뚝들은 영화 스타워즈 스톰트루퍼의 영감이 된 초현실적인 풍경을 선사합니다."
+          ]
+        },
+        {
+          id: "bcn_gothic_quarter",
+          city: "barcelona",
+          cityLabel: "바르셀로나",
+          koreanTitle: "고딕 지구 & 바르셀로나 대성당",
+          localName: "Barri Gòtic & Catedral de Barcelona",
+          era: "로마 성벽 기원 · 13~15세기 카탈루냐 고딕",
+          badge: "2천 년 미로 골목",
+          theme: "cathedral",
+          summary: "고대 로마 식민지 바르시노 성벽 위에 중세 고딕 양식이 쌓인 구시가지입니다. 바르셀로나 대성당의 13마리 흰 거위 회랑과 우아한 비스베 다리가 매력적입니다.",
+          viewingPoints: [
+            "바르셀로나 대성당 안뜰에 13마리의 흰 거위가 노니는 야자수 회랑",
+            "고딕 지구 최고의 포토 스팟 '비스베 다리' 아치 아래 숨은 해골 조각",
+            "로마 아우구스투스 신전의 2천 년 된 기둥과 아늑한 '왕의 광장'"
+          ],
+          sentences: [
+            "가우디의 화려한 신시가지에서 한 걸음만 안쪽으로 들어오시면 2천 년 전 로마 시대와 중세의 숨결이 고스란히 남은 '바르셀로나 고딕 지구'가 펼쳐집니다.",
+            "미로 같은 돌길의 중심에는 바르셀로나의 어린 수호성녀 산타 에울랄리아에게 바쳐진 웅장한 '바르셀로나 대성당'이 자리 잡고 있습니다.",
+            "대성당 옆 야자수 회랑 연못에는 항상 13마리의 하얀 거위가 살고 있는데, 13세의 어린 나이에 순교한 성녀를 기리는 유서 깊은 전통입니다.",
+            "대성당을 나와 주청사 골목으로 들어서면 레이스 같은 석조 구름다리 '비스베 다리'가 나타나며, 아치 밑면의 작은 해골 조각을 보며 뒤로 걸으면 행운이 온다는 전설이 있습니다.",
+            "아늑한 '왕의 광장'과 고요한 '산 펠립 네리 광장'까지 천천히 거닐며 바르셀로나의 깊은 역사 속으로 빠져들어 보세요."
+          ]
+        },
+        {
+          id: "bcn_montjuic",
+          city: "barcelona",
+          cityLabel: "바르셀로나",
+          koreanTitle: "몬주익 언덕 & 분수",
+          localName: "Montjuïc & Font Màgica",
+          era: "1929 만국박람회 · 1992 올림픽 성지",
+          badge: "지중해 전망 & 마법의 분수",
+          theme: "garden",
+          summary: "바르셀로나 항구와 시내를 360도로 굽어보는 몬주익 성·올림픽 경기장·카탈루냐 미술관과, 화려한 빛과 음악이 어우러지는 몬주익 마법의 분수입니다.",
+          viewingPoints: [
+            "몬주익 케이블카를 타고 오르는 바르셀로나 항구와 지중해 파노라마",
+            "1992년 황영조 선수의 마라톤 금메달 감동이 서린 올림픽 스타디움",
+            "카탈루냐 미술관 앞 계단에서 내려다보는 스페인 광장과 몬주익 분수"
+          ],
+          sentences: [
+            "바르셀로나의 푸른 지중해와 도시 전체를 한눈에 굽어보는 최고의 전망 명소, '몬주익 언덕'과 '몬주익 분수'에 도착하셨습니다.",
+            "유대인의 산이라는 뜻의 몬주익 언덕은 1929년 만국박람회와 1992년 바르셀로나 올림픽의 주 무대로, 우리에게는 황영조 선수의 금메달 감동이 서린 곳이기도 합니다.",
+            "케이블카를 타고 정상 몬주익 성에 오르시면 지중해의 푸른 바다와 거대한 항구, 그리고 저 멀리 사그라다 파밀리아까지 시원하게 펼쳐집니다.",
+            "언덕 아래 카탈루냐 미술관 앞 웅장한 계단은 스페인 광장과 '마법의 분수'가 일직선으로 내려다보이는 바르셀로나 최고의 일몰 감상 포인트입니다.",
+            "노을이 지는 계단에 앉아 거리 음악가의 선율을 들으며 바르셀로나에서의 마지막 저녁을 낭만적으로 장식해 보세요."
+          ]
+        },
+
+        // --- 로마 (6곳) ---
+        {
+          id: "rome_colosseum",
+          city: "rome",
+          cityLabel: "로마",
+          koreanTitle: "콜로세움",
+          localName: "Colosseo",
+          era: "서기 80년 완공 · 고대 로마 원형 경기장",
+          badge: "영원의 도시 상징",
+          theme: "ruins",
+          summary: "5만 명 이상의 로마 시민이 열광하던 고대 최대의 원형 경기장입니다. 15분 만에 만원 관중이 퇴장하던 과학적 동선과 지하 미로 구조가 압도적입니다.",
+          viewingPoints: [
+            "1층 도리아식·2층 이오니아식·3층 코린트식 기둥이 쌓인 4층 아치 외벽",
+            "검투사와 맹수들이 승강기로 올라오던 경기장 바닥 아래 지하 통로(히포게움)",
+            "로마 시민의 신분별로 구분된 타원형 관중석과 햇빛 가림막 기둥 흔적"
+          ],
+          sentences: [
+            "드디어 이탈리아 영원의 도시 로마에 도착하셨습니다. 지금 눈앞에 우뚝 선 거대한 석조 원형 경기장이 로마 제국의 불멸의 상징 '콜로세움'입니다.",
+            "서기 72년 베스파시아누스 황제가 착공해 단 8년 만에 완공했으며, 80개의 출입구와 과학적 동선 덕분에 5만 관중이 단 15분 만에 퇴장할 수 있었습니다.",
+            "외벽을 자세히 보시면 1층은 묵직한 도리아식, 2층은 우아한 이오니아식, 3층은 화려한 코린트식 기둥으로 올라갈수록 세련되게 설계되었습니다.",
+            "안쪽 경기장 바닥 아래 미로 같은 지하 공간 '히포게움'에서는 수많은 검투사와 맹수들이 수동 도르래 승강기를 타고 극적으로 무대 위로 올라왔습니다.",
+            "강렬한 로마의 햇살을 막아주던 거대한 천막 기둥 흔적까지 찾아보며 2천 년 전 관중들의 함성이 울려 퍼지던 시대를 생생하게 그려보세요."
+          ]
+        },
+        {
+          id: "rome_forum_palatine",
+          city: "rome",
+          cityLabel: "로마",
+          koreanTitle: "포로 로마노 & 팔라티노 언덕",
+          localName: "Foro Romano & Colle Palatino",
+          era: "기원전 7세기~서기 4세기 · 로마 제국의 심장",
+          badge: "제국의 정치·황궁 터",
+          theme: "ruins",
+          summary: "고대 로마 원로원·법정·신전이 밀집해 있던 정치의 중심 '포로 로마노'와, 로마 건국 신화의 무대이자 황제 궁전이 서 있던 '팔라티노 언덕'입니다.",
+          viewingPoints: [
+            "율리우스 카이사르가 화장된 '카이사르 신전'과 8개 기둥의 사투르누스 신전",
+            "개선 장군들이 행진하던 '성스러운 길'과 티투스·셉티미우스 개선문",
+            "팔라티노 언덕 테라스에서 포로 로마노 전체와 콜로세움을 담는 파노라마"
+          ],
+          sentences: [
+            "콜로세움 바로 옆 콘스탄티누스 개선문을 지나면 천 년 로마 제국의 정치와 경제가 숨 쉬던 심장부 '포로 로마노'가 발아래 펼쳐집니다.",
+            "지금은 부서진 대리석 기둥과 아치만 남아 있지만, 2천 년 전 이곳에는 웅장한 원로원 의사당과 법정, 신전들이 황금빛으로 빼곡히 들어서 있었습니다.",
+            "승리한 장군들이 행진하던 '성스러운 길'을 따라 걸으면 카이사르가 화장된 신전 터와 8개의 기둥이 남은 사투르누스 신전을 만나게 됩니다.",
+            "남쪽 완만한 경사를 따라 올라가시면 건국 신화의 무대이자, 영어 단어 '팰리스(Palace)'의 어원이 된 역대 황제들의 궁전 터 '팔라티노 언덕'에 이릅니다.",
+            "언덕 위 테라스 전망대에 서서 포로 로마노 폐허와 콜로세움이 한눈에 이어지는 영원의 도시의 파노라마를 깊이 음미해 보세요."
+          ]
+        },
+        {
+          id: "rome_vatican",
+          city: "rome",
+          cityLabel: "로마",
+          koreanTitle: "바티칸 박물관 & 시스티나 성당",
+          localName: "Musei Vaticani & Cappella Sistina",
+          era: "르네상스 예술의 정점 · 교황청 컬렉션",
+          badge: "미켈란젤로 천지창조",
+          theme: "museum",
+          summary: "바티칸 시국이 품은 인류 최대의 예술 보물창고입니다. 라오콘 군상과 라파엘로의 아테네 학당을 거쳐 미켈란젤로의 천지창조와 최후의 심판으로 절정을 이룹니다.",
+          viewingPoints: [
+            "고통을 근육 하나하나까지 표현한 고대 그리스 조각 '라오콘 군상'",
+            "플라톤(다빈치)과 아리스토텔레스가 중앙에 선 라파엘로의 '아테네 학당'",
+            "미켈란젤로가 4년간 홀로 그린 시스티나 성당 '천지창조'와 '최후의 심판'"
+          ],
+          sentences: [
+            "수 세기 동안 교황들이 수집하고 당대 최고의 천재 예술가들에게 의뢰한 인류 예술의 정점, '바티칸 박물관'과 '시스티나 성당'에 입장하셨습니다.",
+            "조각관에서는 바다뱀에 휘감긴 트로이 신관의 절규를 새긴 '라오콘 군상'을, 황금빛 '지도의 방'을 지나서는 라파엘로의 걸작 '아테네 학당'을 만나실 수 있습니다.",
+            "아테네 학당 속 하늘을 가리키는 플라톤은 레오나르도 다빈치의 얼굴을, 계단에 턱을 괴고 앉은 철학자는 라이벌 미켈란젤로의 얼굴을 닮아 흥미를 더합니다.",
+            "관람의 대미를 장식하는 '시스티나 성당'은 교황을 선출하는 콘클라베의 무대로, 고개를 들면 미켈란젤로가 4년간 홀로 완성한 천장화 '천지창조'가 펼쳐집니다.",
+            "신과 아담의 손가락이 닿기 직전의 극적인 순간과 제단 벽면의 장엄한 '최후의 심판' 앞에서 잠시 말을 아끼고 르네상스의 위대함을 마음에 새겨보세요."
+          ]
+        },
+        {
+          id: "rome_st_peters",
+          city: "rome",
+          cityLabel: "로마",
+          koreanTitle: "성 베드로 대성당",
+          localName: "Basilica di San Pietro",
+          era: "16~17세기 르네상스·바로크 · 세계 최대 성당",
+          badge: "피에타 & 베르니니 열주",
+          theme: "cathedral",
+          summary: "성 베드로의 무덤 위에 세워진 가톨릭 세계의 심장입니다. 24세 미켈란젤로의 피에타, 베르니니의 청동 발다키노, 두 팔로 안아주는 광장 열주가 압권입니다.",
+          viewingPoints: [
+            "입구 오른편 첫 예배당의 24세 미켈란젤로 유일 서명작 '피에타'",
+            "미켈란젤로 설계 136m 쿠폴라와 베르니니의 황금 청동 천개(발다키노)",
+            "284개 기둥이 한 줄로 겹쳐 보이는 성 베드로 광장 바닥 '착시 원판'"
+          ],
+          sentences: [
+            "르네상스와 바로크의 거장들이 120년에 걸쳐 완성한 세계 최대의 성당, '성 베드로 대성당'에 오셨습니다.",
+            "성당 앞 타원형 광장을 감싸 안은 베르니니의 284개 열주는 교회가 온 인류를 어머니의 두 팔처럼 따뜻하게 포용한다는 의미를 담고 있습니다.",
+            "성당 안으로 들어가 오른편 첫 예배당을 보시면 불과 스물네 살의 미켈란젤로가 대리석을 비단처럼 부드럽게 깎아낸 걸작 '피에타'가 고요한 슬픔을 전합니다.",
+            "중앙에는 높이 29미터에 달하는 베르니니의 청동 천개 '발다키노'가 우뚝 서 있으며, 그 위 136미터 상공 쿠폴라 창으로 신성한 빛줄기가 쏟아집니다.",
+            "광장 오벨리스크 양옆 바닥에 표시된 원판 위에 서서 열주를 바라보시면 네 줄의 기둥이 마법처럼 단 한 줄로 겹쳐 보이는 착시 설계도 꼭 체험해 보세요."
+          ]
+        },
+        {
+          id: "rome_pantheon",
+          city: "rome",
+          cityLabel: "로마",
+          koreanTitle: "판테온",
+          localName: "Pantheon",
+          era: "서기 125년 완공 · 무철근 콘크리트 돔의 기적",
+          badge: "2천 년 완벽한 천창 돔",
+          theme: "ruins",
+          summary: "모든 신들의 신전으로 지어져 2천 년간 무너지지 않은 무철근 콘크리트 돔의 기적입니다. 천장 한가운데 뚫린 지름 9m 원형 창 오쿨루스로 빛줄기가 쏟아집니다.",
+          viewingPoints: [
+            "지름과 높이가 똑같이 43.3m인 완벽한 구(球) 비례의 거대한 격자 천장 돔",
+            "하늘로 열려 있는 지름 9m 원형 채광창 '오쿨루스'와 바닥 배수 구멍",
+            "르네상스 천재 화가 라파엘로의 무덤과 16개의 이집트 화강암 열주"
+          ],
+          sentences: [
+            "고대 로마 건축물 가운데 가장 완벽하게 보존되어 미켈란젤로가 천사의 작품이라 극찬했던 '판테온'에 도착하셨습니다.",
+            "서기 125년 하드리아누스 황제가 재건한 이곳은 지금도 철근 없이 콘크리트만으로 지은 세계 최대의 돔 기록을 보유하고 있습니다.",
+            "위로 올라갈수록 가벼운 화산 경석을 섞어 넣은 놀라운 공학 덕분에 돔의 지름과 바닥부터 천장 높이가 43.3미터로 완벽한 구가 들어맞습니다.",
+            "천장 한가운데 뚫린 지름 9미터의 원형 창 '오쿨루스'는 내부의 유일한 채광창이자, 시시각각 빛줄기가 이동하며 신전을 비추는 거대한 해시계 역할을 합니다.",
+            "내부 한쪽에 고요히 안치된 르네상스 거장 라파엘로의 무덤도 찾아보시고, 밖으로 나와 나보나 광장까지 이어지는 로마 골목을 산책해 보세요."
+          ]
+        },
+        {
+          id: "rome_trevi_spagna",
+          city: "rome",
+          cityLabel: "로마",
+          koreanTitle: "트레비 분수 & 스페인 광장",
+          localName: "Fontana di Trevi & Piazza di Spagna",
+          era: "18세기 후기 바로크 · 로마 낭만의 아이콘",
+          badge: "동전 던지기 & 로마의 휴일",
+          theme: "plaza",
+          summary: "바다의 신 오케아누스가 등장하는 로마 최대의 분수 '트레비 분수'와, 영화 로마의 휴일 속 오드리 헵번의 미소가 떠오르는 '스페인 광장 & 계단'입니다.",
+          viewingPoints: [
+            "조개 전차를 탄 바다의 신과 거친 말·온순한 말 조각의 역동적인 대비",
+            "분수를 등지고 오른손으로 왼쪽 어깨 너머 동전 1개(로마 재방문) 던지기",
+            "스페인 계단 아래 베르니니 부자의 '난파선의 분수'와 트리니타 데이 몬티 성당"
+          ],
+          sentences: [
+            "좁은 로마 골목을 걷다 시원한 물소리가 들려오는 모퉁이를 돌면 거대한 바로크 극장처럼 눈앞에 펼쳐지는 로마 최고의 분수 '트레비 분수'가 나타납니다.",
+            "트레비는 세 갈래 길이 만나는 곳이라는 뜻으로, 고대 로마 수도교가 끝나는 지점에 바다의 신 오케아누스가 조개 전차를 타고 나아가는 모습으로 1762년 완성되었습니다.",
+            "분수를 등지고 오른손으로 왼쪽 어깨 너머 동전 한 개를 던지면 다시 로마로 돌아오고, 두 개를 던지면 사랑이 이루어진다는 로맨틱한 전설이 전해집니다.",
+            "북쪽으로 10분쯤 걸어가시면 영화 '로마의 휴일'에서 오드리 헵번이 젤라토를 먹던 명장면으로 유명한 '스페인 광장'과 135개 계단이 펼쳐집니다.",
+            "발아래 배 모양의 '난파선의 분수'와 계단 위 성당이 이루는 우아한 풍경을 감상하며 로마 낭만의 정점을 느껴보세요."
+          ]
+        },
+
+        // --- 피렌체·피사 (5곳) ---
+        {
+          id: "florence_duomo",
+          city: "florence",
+          cityLabel: "피렌체·피사",
+          koreanTitle: "피렌체 두오모 (산타 마리아 델 피오레)",
+          localName: "Cattedrale di Santa Maria del Fiore",
+          era: "1436년 돔 완공 · 초기 르네상스 건축 혁명",
+          badge: "꽃의 성모 대성당",
+          theme: "cathedral",
+          summary: "하얀·초록·분홍 토스카나 대리석으로 장식된 피렌체의 심장입니다. 지지대 없이 벽돌을 청어 뼈 모양으로 쌓은 브루넬레스키의 거대한 붉은 돔이 르네상스를 열었습니다.",
+          viewingPoints: [
+            "463개 계단을 올라 이중 돔 사이를 통과하며 마주하는 바사리의 천장화",
+            "미켈란젤로가 '천국의 문'이라 극찬한 세례당 기베르티 황금 청동 부조",
+            "쿠폴라와 나란히 서서 완벽한 균형미를 이루는 조토의 종탑"
+          ],
+          sentences: [
+            "르네상스의 발상지 피렌체 어디에서나 고개를 들면 만날 수 있는 붉은 돔의 기적, '산타 마리아 델 피오레 대성당' 즉 피렌체 두오모입니다.",
+            "꽃의 성모 마리아라는 이름처럼 성당 외벽은 토스카나 지방의 흰색·초록색·분홍색 천연 대리석이 정교한 기하학 무늬로 수놓아져 있습니다.",
+            "100년 넘게 하늘이 뚫린 채 방치되었던 중앙 팔각형 지붕을, 천재 건축가 브루넬레스키가 나무 지지대 없이 벽돌을 맞물려 쌓는 이중 돔 공법으로 완성하며 르네상스의 신화를 썼습니다.",
+            "성당 바로 앞 팔각형 세례당 동쪽 문은 조각가 기베르티가 27년간 제작한 황금 청동 문으로, 미켈란젤로가 '천국의 문'이라 찬탄한 걸작입니다.",
+            "쿠폴라나 맞은편 조토의 종탑에 오르시면 소설 '냉정과 열정 사이'의 무대가 된 붉은 지붕의 바다 피렌체가 발아래 펼쳐집니다."
+          ]
+        },
+        {
+          id: "florence_uffizi",
+          city: "florence",
+          cityLabel: "피렌체·피사",
+          koreanTitle: "우피치 미술관",
+          localName: "Galleria degli Uffizi",
+          era: "1581년 공개 · 메디치 가문 르네상스 컬렉션",
+          badge: "르네상스 회화의 성지",
+          theme: "museum",
+          summary: "메디치 가문의 행정 관청이었던 건물이 세계 최고의 르네상스 미술관으로 남았습니다. 보티첼리의 비너스의 탄생과 봄, 다빈치와 미켈란젤로의 명화가 총집결해 있습니다.",
+          viewingPoints: [
+            "보티첼리 전시실의 우아한 걸작 '비너스의 탄생'과 '봄(Primavera)'",
+            "레오나르도 다빈치의 '수태고지'와 미켈란젤로의 유일한 패널화 '성 가족'",
+            "복도 창밖으로 내려다보이는 베키오 다리와 아르노 강의 액자 뷰"
+          ],
+          sentences: [
+            "유럽 르네상스 미술의 교과서를 한 페이지씩 넘겨보는 듯한 감동의 전당, 피렌체 '우피치 미술관'에 입장하셨습니다.",
+            "우피치는 사무실이라는 뜻으로, 원래 메디치 가문의 코시모 1세가 행정 관청으로 지은 건물에 가문의 보물을 전시하면서 세계 최초의 근대 미술관이 탄생했습니다.",
+            "최고의 하이라이트인 보티첼리의 방에서는 조개껍데기를 타고 바람에 흩날리는 금발과 함께 바다에서 탄생하는 '비너스의 탄생'이 황홀한 아름다움을 뽐냅니다.",
+            "바로 맞은편의 '봄(프리마베라)'에는 무려 500여 종의 꽃과 식물이 식물학적으로 정확하게 그려져 있어 메디치 시대의 깊은 인문학적 교양을 느낄 수 있습니다.",
+            "다빈치의 '수태고지', 미켈란젤로의 '성 가족', 티치아노의 '우르비노의 비너스'까지 감상하신 뒤 복도 끝 창가에서 베키오 다리를 바라보며 여운을 정리해 보세요."
+          ]
+        },
+        {
+          id: "florence_ponte_signoria",
+          city: "florence",
+          cityLabel: "피렌체·피사",
+          koreanTitle: "베키오 다리 & 시뇨리아 광장",
+          localName: "Ponte Vecchio & Piazza della Signoria",
+          era: "14세기 중세 상점 다리 · 피렌체 야외 조각 박물관",
+          badge: "지붕 없는 조각 미술관",
+          theme: "bridge",
+          summary: "야외 조각 미술관 시뇨리아 광장과, 아르노 강 위 보석 상점들이 늘어선 1345년 베키오 다리가 메디치 가문의 비밀 통로 바사리 회랑으로 이어집니다.",
+          viewingPoints: [
+            "시뇨리아 광장 베키오 궁전 앞 다비드 복제품과 첼리니의 '페르세우스' 청동상",
+            "제2차 세계대전의 폭격 속에서도 유일하게 살아남은 1345년 '베키오 다리'",
+            "베키오 다리 위 2층을 가로지르는 메디치 가문의 비밀 통로 '바사리 회랑'"
+          ],
+          sentences: [
+            "피렌체 구시가지 자체가 거대한 야외 미술관임을 가장 실감하게 되는 '시뇨리아 광장'과 '베키오 다리' 산책 코스입니다.",
+            "피렌체 정치의 중심지였던 시뇨리아 광장에는 베키오 궁전 입구의 다비드 복제품과 함께 회랑 아래 첼리니의 '페르세우스' 등 진품 조각들이 무료로 전시되어 있습니다.",
+            "아르노 강변으로 걸어 나오면 1345년에 지어져 제2차 세계대전의 폭격 속에서도 유일하게 살아남은 피렌체에서 가장 오래된 '베키오 다리'가 나타납니다.",
+            "원래 푸줏간과 대장간이 모여 있었으나 1593년 메디치 대공이 악취를 없애기 위해 금은 세공소만 입점시키면서 오늘날처럼 반짝이는 보석 다리가 되었습니다.",
+            "다리 위 2층을 가로지르는 메디치 가문의 비밀 통로 '바사리 회랑'을 올려다보며 시인 단테와 베아트리체의 로맨틱한 일화도 떠올려 보세요."
+          ]
+        },
+        {
+          id: "florence_michelangelo",
+          city: "florence",
+          cityLabel: "피렌체·피사",
+          koreanTitle: "미켈란젤로 광장",
+          localName: "Piazzale Michelangelo",
+          era: "1869년 조성 · 피렌체 최고의 파노라마 언덕",
+          badge: "황금빛 노을 명소",
+          theme: "plaza",
+          summary: "아르노 강 남쪽 언덕에 조성된 피렌체 최고의 전망 광장입니다. 청동 다비드 상 너머로 두오모 쿠폴라와 베키오 다리가 황금빛 노을에 물드는 장관이 펼쳐집니다.",
+          viewingPoints: [
+            "광장 중앙에 피렌체 시내를 굽어보며 서 있는 청동 '다비드 상' 복제품",
+            "두오모 붉은 돔, 베키오 궁전, 베키오 다리가 한 프레임에 담기는 구도",
+            "일몰 30분 전 돌계단에 앉아 감상하는 장밋빛 노을과 매직아워 야경"
+          ],
+          sentences: [
+            "피렌체 여행의 가장 낭만적인 하이라이트를 장식할 아르노 강 남쪽 언덕 위의 전망대, '미켈란젤로 광장'에 오르셨습니다.",
+            "1869년 건축가 주세페 포지가 위대한 거장 미켈란젤로를 기리기 위해 조성한 이곳은 중앙에 청동으로 주조한 다비드 상이 당당하게 서 있습니다.",
+            "난간에 기대어 시선을 돌리는 순간 붉은 지붕의 바다 한가운데 솟아오른 두오모의 쿠폴라와 조토의 종탑, 베키오 다리가 완벽한 한 폭의 파노라마로 펼쳐집니다.",
+            "해가 토스카나 언덕 너머로 기울기 시작하면 피렌체 전체가 따뜻한 꿀빛에서 붉은 장밋빛으로 시시각각 물드는 황홀한 마법이 시작됩니다.",
+            "일몰 직후 도시의 조명이 하나둘 켜지는 매직아워까지 계단에 앉아 피렌체의 찬란한 저녁을 가족의 기억 속에 오래도록 담아보세요."
+          ]
+        },
+        {
+          id: "florence_pisa",
+          city: "florence",
+          cityLabel: "피렌체·피사",
+          koreanTitle: "피사의 사탑 & 기적의 광장",
+          localName: "Torre di Pisa & Piazza dei Miracoli",
+          era: "1173~1372년 · 로마네스크 대리석 건축군",
+          badge: "기울어진 건축의 기적",
+          theme: "tower",
+          summary: "푸른 잔디밭 위에 눈부신 순백의 대성당·세례당·종탑이 나란히 선 기적의 광장입니다. 지반 침하로 기울어졌지만 세계에서 가장 유명한 탑이 된 피사의 사탑이 기다립니다.",
+          viewingPoints: [
+            "약 3.97도 기울어져 아찔한 균형을 이루는 8층 흰 대리석 '피사의 사탑'",
+            "갈릴레오 갈릴레이의 자유낙하 실험 전설과 대성당 내부의 진자 램프",
+            "로마네스크 양식의 걸작 피사 대성당과 맑은 울림의 원형 세례당"
+          ],
+          sentences: [
+            "푸른 잔디밭 위로 눈부신 순백의 대리석 건축물들이 동화처럼 펼쳐지는 '피사의 기적의 광장'에 도착하셨습니다.",
+            "중세 강력한 해양 공화국이었던 피사의 명예를 과시하기 위해 세운 대성당과 세례당, 그리고 유명한 종탑 '피사의 사탑'이 나란히 서 있습니다.",
+            "높이 56미터의 피사의 사탑은 1173년 착공 후 3층을 올렸을 때부터 점토질 지반이 가라앉으며 기울기 시작했고, 200년에 걸쳐 위층을 살짝 반대쪽으로 휘어 쌓아 균형을 맞추었습니다.",
+            "피사 출신의 과학자 갈릴레오 갈릴레이가 이곳 꼭대기에서 무거운 공과 가벼운 공을 떨어뜨려 낙하 법칙을 증명했다는 흥미로운 일화로도 유명합니다.",
+            "잔디밭 앞에서 탑을 손으로 떠받치는 유쾌한 가족 기념사진을 남기신 뒤 대성당 내부의 화려한 황금 천장과 갈릴레이의 램프도 꼭 함께 둘러보세요."
+          ]
+        },
+
+        // --- 파리 (6곳) ---
+        {
+          id: "paris_eiffel",
+          city: "paris",
+          cityLabel: "파리",
+          koreanTitle: "에펠탑 & 샹 드 마르스",
+          localName: "Tour Eiffel & Champ-de-Mars",
+          era: "1889년 프랑스 혁명 100주년 · 구스타브 에펠",
+          badge: "화이트 에펠 & 파리의 상징",
+          theme: "tower",
+          summary: "파리의 심장이자 높이 330m의 철의 여인 에펠탑과, 에펠탑 남쪽으로 시원하게 뻗은 샹 드 마르스 공원입니다. 매 정시 5분간 반짝이는 화이트 에펠이 황홀합니다.",
+          viewingPoints: [
+            "샹 드 마르스 공원 잔디밭과 센강 건너 트로카데로에서 담는 에펠탑 전신",
+            "일몰 후 매시 정각 5분간 2만 개의 전구가 보석처럼 반짝이는 '화이트 에펠'",
+            "에펠탑 1층 기둥에 새겨진 프랑스 과학자 72명의 이름과 센강 유람선 야경"
+          ],
+          sentences: [
+            "드디어 유럽 24일 가족여행의 대미를 장식하는 예술의 수도 파리, 높이 330미터로 하늘을 수놓는 '에펠탑'과 '샹 드 마르스 공원'에 서 계십니다.",
+            "1889년 프랑스 대혁명 100주년 만국박람회의 출입문으로 공학자 구스타브 에펠이 1만 8천여 개의 철 조각을 정교하게 조립해 단 2년 2개월 만에 완성했습니다.",
+            "완공 당시에는 흉측한 철덩어리라며 지식인들의 거센 반대에 부딪혔지만, 무선 전신 안테나 역할을 하며 철거를 면하고 세계 최고의 랜드마크가 되었습니다.",
+            "에펠탑 남쪽으로 넓게 펼쳐진 '샹 드 마르스 공원'은 과거 군사 훈련장이었으나 지금은 파리지앵과 여행자들이 에펠탑을 올려다보며 쉬어가는 낭만의 명소입니다.",
+            "해가 진 뒤 매시 정각마다 2만 개의 전구가 5분 동안 은하수처럼 반짝이는 '화이트 에펠' 쇼와 함께 파리의 잊지 못할 밤을 만끽해 보세요."
+          ]
+        },
+        {
+          id: "paris_louvre",
+          city: "paris",
+          cityLabel: "파리",
+          koreanTitle: "루브르 박물관",
+          localName: "Musée du Louvre",
+          era: "12세기 요새 기원 · 세계 최대 박물관 & 유리 피라미드",
+          badge: "모나리자 · 비너스 · 니케",
+          theme: "museum",
+          summary: "프랑스 국왕들의 궁전과 I.M. 페이의 유리 피라미드가 조화를 이루는 세계 최대 박물관입니다. 모나리자, 밀로의 비너스, 사모트라케의 니케가 모여 있습니다.",
+          viewingPoints: [
+            "드농관 계단 꼭대기에서 날개를 펼친 '사모트라케의 니케' 승리의 여신상",
+            "신비로운 미소와 스푸마토 기법이 빛나는 레오나르도 다빈치의 '모나리자'",
+            "황금비율의 '밀로의 비너스', '민중을 이끄는 자유의 여신', '나폴레옹 대관식'"
+          ],
+          sentences: [
+            "프랑스 왕실의 영광과 인류 문명 5천 년의 보물이 한자리에 모인 세계 최대의 박물관, '루브르 박물관'에 입장하셨습니다.",
+            "고풍스러운 궁전 안뜰 한가운데 자리한 투명한 유리 피라미드는 1989년 건축가 I.M. 페이가 설계해 고전과 현대의 완벽한 조화를 이루고 있습니다.",
+            "가장 인기 있는 드농관 대계단을 오르면 바닷바람에 옷자락이 휘날리며 뱃머리에 내려앉은 듯한 '사모트라케의 니케' 여신상이 숨 막히는 역동성을 선사합니다.",
+            "이어지는 전시실에서는 세계에서 가장 유명한 여인, 레오나르도 다빈치의 '모나리자'가 윤곽선을 부드럽게 녹여낸 스푸마토 기법의 신비로운 미소로 맞이합니다.",
+            "다비드의 '나폴레옹 대관식', 들라크루아의 '민중을 이끄는 자유의 여신', 쉴리관의 '밀로의 비너스'까지 인류 역사의 명장면들을 직접 눈에 담아보세요."
+          ]
+        },
+        {
+          id: "paris_orsay",
+          city: "paris",
+          cityLabel: "파리",
+          koreanTitle: "오르세 미술관",
+          localName: "Musée d'Orsay",
+          era: "1900년 만국박람회 기차역 · 인상주의의 전당",
+          badge: "고흐 · 모네 · 르누아르",
+          theme: "museum",
+          summary: "1900년 파리 만국박람회 기차역을 개조한 세계 최고의 인상주의 미술관입니다. 거대한 시계창 너머 파리 풍경과 고흐·모네·밀레의 걸작들이 따뜻함을 전합니다.",
+          viewingPoints: [
+            "5층 인상주의관의 빈센트 반 고흐 '론 강의 별이 빛나는 밤'과 '자화상'",
+            "클로드 모네의 '양산을 쓴 여인', 르누아르의 '물랭 드 라 갈레트의 무도회'",
+            "5층 거대한 투명 시계창 실루엣 포토 스팟과 몽마르트 전망"
+          ],
+          sentences: [
+            "센강 건너 루브르 박물관과 마주 보고 있는 우아한 철제 아치와 대형 시계의 건물, 전 세계인이 사랑하는 '오르세 미술관'입니다.",
+            "원래 1900년 파리 만국박람회 손님들을 맞이하기 위해 지어진 화려한 기차역이었으나, 1986년 빛이 가득 쏟아지는 인상주의 예술의 전당으로 재탄생했습니다.",
+            "관람은 에스컬레이터를 타고 곧장 5층 인상주의관으로 올라가 내려오며 감상하는 것이 정석으로, 모네의 화사한 빛과 르누아르의 행복한 파리 일상이 펼쳐집니다.",
+            "빈센트 반 고흐 전시실에서는 강렬한 붓 터치로 밤하늘의 별빛과 강물을 수놓은 '론 강의 별이 빛나는 밤'과 고흐의 깊은 고뇌가 담긴 자화상을 마주하게 됩니다.",
+            "5층 거대한 원형 시계창 앞에 서서 시계 바늘 너머 센강과 몽마르트 언덕을 배경으로 파리에서 가장 감성적인 실루엣 사진도 꼭 남겨보세요."
+          ]
+        },
+        {
+          id: "paris_notre_dame_cite",
+          city: "paris",
+          cityLabel: "파리",
+          koreanTitle: "노트르담 대성당 & 시테 섬",
+          localName: "Cathédrale Notre-Dame & Île de la Cité",
+          era: "12~13세기 프랑스 고딕 · 파리의 발상지",
+          badge: "고딕 성당 & 생트 샤펠",
+          theme: "cathedral",
+          summary: "센강 한가운데 자리한 파리의 발상지 시테 섬! 화재를 딛고 복원된 프랑스 고딕의 상징 노트르담 대성당과 보석 같은 스테인드글라스 생트 샤펠이 빛납니다.",
+          viewingPoints: [
+            "2019년 화재를 딛고 눈부시게 복원된 노트르담 대성당과 장미창",
+            "노트르담 앞 광장 바닥의 프랑스 모든 도로의 중심 '포앵 제로(Point Zéro)'",
+            "시테 섬 인근 생트 샤펠 2층의 경이로운 15m 높이 스테인드글라스"
+          ],
+          sentences: [
+            "센강 한가운데 자리한 파리의 발상지 '시테 섬'에서 중세 프랑스 고딕 건축의 가장 찬란한 상징, '노트르담 대성당'을 만나보겠습니다.",
+            "우리의 귀부인이라는 뜻의 노트르담 대성당은 1163년 착공해 약 200년에 걸쳐 완성되었으며, 빅토르 위고의 소설과 나폴레옹 대관식의 무대로 프랑스 역사와 함께했습니다.",
+            "2019년의 안타까운 대형 화재 이후 전 세계의 정성과 장인들의 손길로 기적처럼 복원되어, 오늘날 더욱 맑고 눈부신 석회암 빛깔로 다시 여행자들을 맞이합니다.",
+            "성당 앞 광장 바닥에는 프랑스 모든 국도의 거리를 재는 기준점 '포앵 제로'가 있으며, 이를 밟으면 다시 파리로 돌아온다는 정겨운 이야기가 전해집니다.",
+            "걸어서 5분 거리의 '생트 샤펠' 예배당까지 함께 들르시면 벽 전체가 15미터 높이의 스테인드글라스로 이루어진 보석함 같은 천국의 빛을 만나실 수 있습니다."
+          ]
+        },
+        {
+          id: "paris_arc_champs",
+          city: "paris",
+          cityLabel: "파리",
+          koreanTitle: "개선문 & 샹젤리제 거리",
+          localName: "Arc de Triomphe & Champs-Élysées",
+          era: "1836년 완공 · 나폴레옹의 승리 기념비",
+          badge: "12갈래 별의 광장",
+          theme: "plaza",
+          summary: "나폴레옹이 프랑스군의 승리를 기리기 위해 세운 높이 50m 에투알 개선문과, 개선문에서 콩코르드 광장까지 2km 직선으로 뻗은 세상에서 가장 아름다운 거리 샹젤리제입니다.",
+          viewingPoints: [
+            "개선문 기둥의 역동적 조각 '마르세예즈'와 아치 아래 무명용사의 불꽃",
+            "284개 계단을 올라 개선문 옥상에서 내려다보는 12갈래 도로와 에펠탑 전경",
+            "가로수길과 명품 플래그십, 마카롱 명가 라뒤레가 늘어선 샹젤리제 산책"
+          ],
+          sentences: [
+            "12개의 대로가 별 모양으로 뻗어 나가는 샤를 드골 광장의 한가운데, 장엄한 위용을 뽐내는 파리의 상징 '에투알 개선문'입니다.",
+            "1806년 나폴레옹 황제가 아우스터리츠 전투의 대승을 기념하기 위해 명령해 착공했으나, 정작 본인은 완공을 보지 못하고 1840년 유해가 되어서야 이 아치 아래를 지나갔습니다.",
+            "높이 50미터의 압도적인 스케일을 자랑하며, 정면 오른쪽 기둥에는 프랑스 국가의 제목이 된 열정적인 조각 '마르세예즈'가 새겨져 있습니다.",
+            "개선문 옥상 전망대에 올라가시면 사방으로 뻗은 12개의 화려한 대로와 라 데팡스 신개선문, 그리고 정면으로 우뚝 솟은 에펠탑이 완벽한 대칭 구도로 펼쳐집니다.",
+            "전망대에서 내려와 콩코르드 광장을 향해 세상에서 가장 아름다운 거리 샹젤리제를 걸으며 달콤한 마카롱과 함께 파리지앵의 활기찬 일상을 즐겨보세요."
+          ]
+        },
+        {
+          id: "paris_montmartre",
+          city: "paris",
+          cityLabel: "파리",
+          koreanTitle: "몽마르트 언덕 & 사크레쾨르 대성당",
+          localName: "Montmartre & Sacré-Cœur",
+          era: "1914년 완공 로마노-비잔틴 성당 · 예술가의 언덕",
+          badge: "순백의 성당 & 화가의 광장",
+          theme: "cathedral",
+          summary: "비가 올수록 스스로 하얗게 세척되는 순백의 사크레쾨르 대성당이 파리 시내를 내려다보는 낭만의 언덕입니다. 피카소와 고흐가 꿈을 키우던 테르트르 광장이 이어집니다.",
+          viewingPoints: [
+            "비가 올수록 하얗게 빛나는 트래버틴 석재의 사크레쾨르 대성당과 파리 전망",
+            "거리 화가들이 이젤을 펼치고 초상화를 그리는 보헤미안 '테르트르 광장'",
+            "전 세계 250개 언어로 사랑해가 적힌 파란 타일 벽 '사랑해 벽'"
+          ],
+          sentences: [
+            "유럽 24일 대장정의 마지막을 아름답게 수놓는 파리의 가장 자유로운 언덕, '몽마르트 언덕'과 '사크레쾨르 대성당'입니다.",
+            "언덕 꼭대기에 순백색 돔을 자랑하는 사크레쾨르 대성당은 비가 내릴 때마다 탄산칼슘 성분이 배출되어 스스로 하얗게 세척되는 특별한 석회암으로 지어졌습니다.",
+            "성당 앞 넓은 계단에 서시면 파리의 회색빛 지붕들이 파노라마처럼 펼쳐지고, 거리의 악사가 연주하는 샹송 선율이 여행자의 마음을 따뜻하게 어루만집니다.",
+            "성당에서 몇 걸음만 서쪽으로 옮기시면 19세기 말 피카소와 고흐, 모딜리아니가 뜨겁게 그림을 그리던 '테르트르 광장'에서 지금도 거리 화가들을 만날 수 있습니다.",
+            "내려오는 길에 아베스 광장의 '사랑해 벽'에서 한국어 글귀를 찾아 가족과 기념사진을 남기며 스페인·이탈리아·프랑스 24일의 찬란한 여정을 마무리해 보세요."
+          ]
+        }
+      ];
+
+      // =======================================================================
+      // 2. LIGHTWEIGHT THEME SVG ILLUSTRATION GENERATOR (8 THEMES)
+      // =======================================================================
+      function renderThemeSvg(theme, koreanTitle) {
+        const safeLabel = String(koreanTitle || "").replace(/[<>&"]/g, "");
+        const svgHeader = `<svg viewBox="0 0 600 380" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${safeLabel} 일러스트">`;
+        const templates = {
+          palace: `${svgHeader}
+            <defs><linearGradient id="g_pal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B3B5A"/><stop offset="100%" stop-color="#C89B3C"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_pal)"/>
+            <rect x="45" y="68" width="510" height="182" fill="#EFE6D5" rx="8"/>
+            <rect x="45" y="68" width="510" height="20" fill="#C89B3C"/>
+            <path d="M80 250 V135 C80 96 136 96 136 135 V250 Z" fill="#1B3B5A"/>
+            <path d="M172 250 V135 C172 96 228 96 228 135 V250 Z" fill="#1B3B5A"/>
+            <path d="M268 250 V122 C268 80 332 80 332 122 V250 Z" fill="#0F2537"/>
+            <path d="M372 250 V135 C372 96 428 96 428 135 V250 Z" fill="#1B3B5A"/>
+            <path d="M464 250 V135 C464 96 520 96 520 135 V250 Z" fill="#1B3B5A"/>
+            <rect x="0" y="250" width="600" height="130" fill="#1A5E52"/>
+            <polygon points="180,250 420,250 510,380 90,380" fill="#0F2537" opacity="0.65"/>
+            <line x1="180" y1="250" x2="90" y2="380" stroke="#E5C168" stroke-width="3.5"/>
+            <line x1="420" y1="250" x2="510" y2="380" stroke="#E5C168" stroke-width="3.5"/>
+          </svg>`,
+
+          cathedral: `${svgHeader}
+            <defs><linearGradient id="g_cat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F2537"/><stop offset="100%" stop-color="#244D70"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_cat)"/>
+            <polygon points="150,335 186,62 222,335" fill="#EFE6D5"/>
+            <polygon points="378,335 414,62 450,335" fill="#EFE6D5"/>
+            <rect x="180" y="152" width="240" height="183" fill="#FAF6F0"/>
+            <polygon points="222,152 300,82 378,152" fill="#C89B3C"/>
+            <circle cx="300" cy="202" r="35" fill="#0F2537" stroke="#E5C168" stroke-width="5"/>
+            <circle cx="300" cy="202" r="16" fill="#B85A3A" stroke="#E5C168" stroke-width="2"/>
+            <path d="M266 335 V276 Q300 242 334 276 V335 Z" fill="#0F2537"/>
+            <rect x="0" y="335" width="600" height="45" fill="#091622"/>
+          </svg>`,
+
+          museum: `${svgHeader}
+            <rect width="600" height="380" fill="#0F2537"/>
+            <polygon points="300,0 180,275 420,275" fill="#E5C168" opacity="0.1"/>
+            <rect x="65" y="82" width="125" height="160" fill="#1B3B5A" stroke="#C89B3C" stroke-width="7" rx="4"/>
+            <circle cx="127" cy="140" r="25" fill="#E5C168" opacity="0.88"/>
+            <path d="M84 222 Q127 175 170 222" fill="#B85A3A"/>
+            <rect x="220" y="52" width="160" height="205" fill="#243C54" stroke="#E5C168" stroke-width="9" rx="4"/>
+            <circle cx="300" cy="126" r="34" fill="#C89B3C"/>
+            <path d="M240 238 Q300 165 360 238" fill="#1A5E52"/>
+            <rect x="410" y="82" width="125" height="160" fill="#1B3B5A" stroke="#C89B3C" stroke-width="7" rx="4"/>
+            <polygon points="472,110 510,218 434,218" fill="#E5C168" opacity="0.8"/>
+            <rect x="0" y="295" width="600" height="85" fill="#162534"/>
+            <line x1="0" y1="295" x2="600" y2="295" stroke="#C89B3C" stroke-width="3" opacity="0.65"/>
+          </svg>`,
+
+          plaza: `${svgHeader}
+            <defs><linearGradient id="g_plz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B3B5A"/><stop offset="100%" stop-color="#B85A3A"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_plz)"/>
+            <path d="M52 268 Q300 212 548 268 V138 Q300 94 52 138 Z" fill="#EFE6D5" stroke="#C89B3C" stroke-width="4"/>
+            <rect x="64" y="72" width="46" height="196" fill="#B85A3A" stroke="#E5C168" stroke-width="3"/>
+            <rect x="490" y="72" width="46" height="196" fill="#B85A3A" stroke="#E5C168" stroke-width="3"/>
+            <ellipse cx="300" cy="300" rx="215" ry="44" fill="#1A5E52" stroke="#E5C168" stroke-width="4"/>
+            <path d="M220 300 Q300 248 380 300" fill="none" stroke="#FAF6F0" stroke-width="5"/>
+          </svg>`,
+
+          garden: `${svgHeader}
+            <defs><linearGradient id="g_grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B3B5A"/><stop offset="100%" stop-color="#1A5E52"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_grd)"/>
+            <circle cx="485" cy="70" r="38" fill="#E5C168" opacity="0.3"/>
+            <rect x="44" y="102" width="512" height="98" fill="#B85A3A" rx="6"/>
+            <path d="M92 200 V138 Q130 110 168 138 V200 Z" fill="#0F2537"/>
+            <path d="M262 200 V134 Q300 100 338 134 V200 Z" fill="#0F2537"/>
+            <path d="M432 200 V138 Q470 110 508 138 V200 Z" fill="#0F2537"/>
+            <rect x="0" y="200" width="600" height="180" fill="#13463D"/>
+            <ellipse cx="300" cy="288" rx="188" ry="56" fill="#0F2537" stroke="#E5C168" stroke-width="4"/>
+            <path d="M300 212 Q245 240 222 288 M300 212 Q355 240 378 288" stroke="#FAF6F0" stroke-width="2.5" fill="none"/>
+            <circle cx="300" cy="210" r="13" fill="#E5C168"/>
+          </svg>`,
+
+          bridge: `${svgHeader}
+            <defs><linearGradient id="g_brg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B3B5A"/><stop offset="100%" stop-color="#E5C168"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_brg)"/>
+            <rect x="0" y="105" width="600" height="220" fill="#D5C4A1"/>
+            <g fill="#1B3B5A">
+              <path d="M35 202 V142 A34 34 0 0 1 103 142 V202 Z"/>
+              <path d="M140 202 V142 A34 34 0 0 1 208 142 V202 Z"/>
+              <path d="M245 202 V142 A34 34 0 0 1 313 142 V202 Z"/>
+              <path d="M350 202 V142 A34 34 0 0 1 418 142 V202 Z"/>
+              <path d="M455 202 V142 A34 34 0 0 1 523 142 V202 Z"/>
+            </g>
+            <g fill="#0F2537">
+              <path d="M35 325 V246 A34 34 0 0 1 103 246 V325 Z"/>
+              <path d="M140 325 V246 A34 34 0 0 1 208 246 V325 Z"/>
+              <path d="M245 325 V246 A34 34 0 0 1 313 246 V325 Z"/>
+              <path d="M350 325 V246 A34 34 0 0 1 418 246 V325 Z"/>
+              <path d="M455 325 V246 A34 34 0 0 1 523 246 V325 Z"/>
+            </g>
+            <rect x="0" y="325" width="600" height="55" fill="#1A5E52"/>
+          </svg>`,
+
+          tower: `${svgHeader}
+            <defs><linearGradient id="g_twr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#091622"/><stop offset="100%" stop-color="#1B3B5A"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_twr)"/>
+            <circle cx="150" cy="72" r="2.5" fill="#E5C168"/><circle cx="445" cy="92" r="3" fill="#E5C168"/><circle cx="385" cy="52" r="2" fill="#FAF6F0"/>
+            <path d="M296 32 L304 32 L318 182 L392 340 L346 340 Q300 272 254 340 L208 340 L282 182 Z" fill="#C89B3C" stroke="#E5C168" stroke-width="2"/>
+            <rect x="256" y="198" width="88" height="9" fill="#FAF6F0"/>
+            <rect x="236" y="262" width="128" height="9" fill="#FAF6F0"/>
+            <rect x="0" y="340" width="600" height="40" fill="#0F2537"/>
+          </svg>`,
+
+          ruins: `${svgHeader}
+            <defs><linearGradient id="g_rns" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B3B5A"/><stop offset="100%" stop-color="#B85A3A"/></linearGradient></defs>
+            <rect width="600" height="380" fill="url(#g_rns)"/>
+            <path d="M62 332 V118 Q300 90 538 158 V332 Z" fill="#E6D5B8"/>
+            <g fill="#1B3B5A">
+              <rect x="96" y="156" width="38" height="58" rx="19"/>
+              <rect x="166" y="152" width="38" height="58" rx="19"/>
+              <rect x="236" y="150" width="38" height="58" rx="19"/>
+              <rect x="306" y="154" width="38" height="58" rx="19"/>
+              <rect x="376" y="162" width="38" height="58" rx="19"/>
+              <rect x="446" y="172" width="38" height="58" rx="19"/>
+              <rect x="96" y="242" width="38" height="90" rx="19"/>
+              <rect x="166" y="242" width="38" height="90" rx="19"/>
+              <rect x="236" y="242" width="38" height="90" rx="19"/>
+              <rect x="306" y="242" width="38" height="90" rx="19"/>
+              <rect x="376" y="242" width="38" height="90" rx="19"/>
+              <rect x="446" y="242" width="38" height="90" rx="19"/>
+            </g>
+            <rect x="0" y="330" width="600" height="50" fill="#0F2537"/>
+          </svg>`
+        };
+
+        return templates[theme] || templates.museum;
+      }
+
+      // =======================================================================
+      // 3. SAFE LOCALSTORAGE HELPERS
+      // =======================================================================
+      const STORAGE_KEY_VISITED = "europe2027_offline_visited_v1";
+      const STORAGE_KEY_API = "europe2027_offline_api_key_v1";
+      const OFFLINE_AI_TOAST = "현재 오프라인 상태입니다. 38개 명소 기본 도슨트는 인터넷 없이 이용 가능하며, AI 사진 인식은 인터넷 연결 시 작동합니다.";
+
+      function safeGetStorage(key, fallback) {
+        try {
+          const v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          if (value === null || value === undefined) {
+            window.localStorage.removeItem(key);
+          } else {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (e) {
+          // Ignore sandboxed storage restriction
+        }
+      }
+
+      function loadVisitedSet() {
+        try {
+          const parsed = JSON.parse(safeGetStorage(STORAGE_KEY_VISITED, "[]"));
+          return Array.isArray(parsed) ? new Set(parsed) : new Set();
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      function saveVisitedSet(setObj) {
+        try {
+          safeSetStorage(STORAGE_KEY_VISITED, JSON.stringify(Array.from(setObj)));
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function getEffectiveApiKey() {
+        return String(safeGetStorage(STORAGE_KEY_API, "") || "").trim();
+      }
+
+      // =======================================================================
+      // 4. APP BOOTSTRAP INSIDE DOMContentLoaded
+      // =======================================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        const $ = (id) => document.getElementById(id);
+
+        // State
+        let visitedSpots = loadVisitedSet();
+        let selectedCity = "all";
+        let searchQuery = "";
+        let showUnvisitedOnly = false;
+        let isExpandedView = false;
+        let currentSpot = ALL_SPOTS[0];
+        let currentSentenceIndex = 0;
+        let isPlaying = false;
+        let speechRate = 1.0;
+        let userSelectedVoiceURI = "";
+        let currentUploadedBase64 = null;
+        let activeUtterance = null;
+        let fallbackTimer = null;
+        let webcamStream = null;
+        let toastTimer = null;
+
+        // DOM Elements
+        const networkStatusBadge = $("networkStatusBadge");
+        const networkStatusText = $("networkStatusText");
+        const headerProgressPill = $("headerProgressPill");
+        const visitedProgressBadge = $("visitedProgressBadge");
+        const visitedProgressBar = $("visitedProgressBar");
+        const toggleUnvisitedOnlyBtn = $("toggleUnvisitedOnlyBtn");
+        const unvisitedFilterLabel = $("unvisitedFilterLabel");
+        const toggleExpandViewBtn = $("toggleExpandViewBtn");
+        const expandViewIcon = $("expandViewIcon");
+        const expandViewLabel = $("expandViewLabel");
+        const spotSearchInput = $("spotSearchInput");
+        const clearSearchBtn = $("clearSearchBtn");
+        const cityFilterContainer = $("cityFilterContainer");
+        const filteredSpotsHeading = $("filteredSpotsHeading");
+        const presetSpotsContainer = $("presetSpotsContainer");
+        const emptySearchState = $("emptySearchState");
+        const resetFiltersBtn = $("resetFiltersBtn");
+
+        const aiContextLabel = $("aiContextLabel");
+        const cameraTriggerBtn = $("cameraTriggerBtn");
+        const galleryTriggerBtn = $("galleryTriggerBtn");
+        const cameraCaptureInput = $("cameraCaptureInput");
+        const galleryUploadInput = $("galleryUploadInput");
+        const openWebcamBtn = $("openWebcamBtn");
+        const customFocusInput = $("customFocusInput");
+
+        const docentStageSection = $("docentStageSection");
+        const currentSpotImage = $("currentSpotImage");
+        const svgArtworkContainer = $("svgArtworkContainer");
+        const spotCityBadge = $("spotCityBadge");
+        const spotEraBadge = $("spotEraBadge");
+        const aiAnalysisBadge = $("aiAnalysisBadge");
+        const toggleVisitedBtn = $("toggleVisitedBtn");
+        const visitedBtnLabel = $("visitedBtnLabel");
+        const reAnalyzeAiBtn = $("reAnalyzeAiBtn");
+        const spotLocalName = $("spotLocalName");
+        const spotKoreanTitle = $("spotKoreanTitle");
+        const spotSummaryText = $("spotSummaryText");
+        const viewingPointsContainer = $("viewingPointsContainer");
+        const equalizerBox = $("equalizerBox");
+        const audioStateLabel = $("audioStateLabel");
+        const aiLoadingOverlay = $("aiLoadingOverlay");
+        const aiLoadingSubtext = $("aiLoadingSubtext");
+
+        const activeSubtitleText = $("activeSubtitleText");
+        const sentenceCounter = $("sentenceCounter");
+        const subtitleProgressBar = $("subtitleProgressBar");
+        const prevSentenceBtn = $("prevSentenceBtn");
+        const playPauseBtn = $("playPauseBtn");
+        const playPauseIcon = $("playPauseIcon");
+        const playPauseLabel = $("playPauseLabel");
+        const nextSentenceBtn = $("nextSentenceBtn");
+        const stopAudioBtn = $("stopAudioBtn");
+        const voiceSelect = $("voiceSelect");
+        const prevSpotNavBtn = $("prevSpotNavBtn");
+        const nextSpotNavBtn = $("nextSpotNavBtn");
+        const transcriptListContainer = $("transcriptListContainer");
+        const copyScriptBtn = $("copyScriptBtn");
+
+        const webcamModal = $("webcamModal");
+        const webcamVideo = $("webcamVideo");
+        const closeWebcamBtn = $("closeWebcamBtn");
+        const snapPhotoBtn = $("snapPhotoBtn");
+
+        const guideTipBtn = $("guideTipBtn");
+        const tipsModal = $("tipsModal");
+        const closeTipsBtn = $("closeTipsBtn");
+        const confirmTipsBtn = $("confirmTipsBtn");
+
+        const apiKeyBtn = $("apiKeyBtn");
+        const apiKeyStatusDot = $("apiKeyStatusDot");
+        const apiKeyModal = $("apiKeyModal");
+        const closeApiKeyBtn = $("closeApiKeyBtn");
+        const geminiApiKeyInput = $("geminiApiKeyInput");
+        const toggleApiKeyVisibilityBtn = $("toggleApiKeyVisibilityBtn");
+        const saveApiKeyBtn = $("saveApiKeyBtn");
+        const clearApiKeyBtn = $("clearApiKeyBtn");
+
+        const toastBox = $("toastBox");
+        const toastMessage = $("toastMessage");
+        const imageProcessCanvas = $("imageProcessCanvas");
+
+        // Toast
+        function showToast(msg) {
+          if (!toastBox || !toastMessage) return;
+          toastMessage.textContent = msg;
+          toastBox.classList.remove("hidden");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastBox.classList.add("hidden");
+          }, 3600);
+        }
+
+        // Network Status Monitor
+        function updateNetworkStatus(notify) {
+          const online = typeof navigator !== "undefined" ? navigator.onLine : true;
+          if (networkStatusBadge && networkStatusText) {
+            networkStatusBadge.classList.toggle("online", online);
+            networkStatusBadge.classList.toggle("offline", !online);
+            networkStatusText.textContent = online ? "온라인 모드" : "오프라인 모드";
+          }
+          if (notify) {
+            showToast(
+              online
+                ? "인터넷에 연결되었습니다. AI 사진 인식 도슨트를 사용할 수 있습니다."
+                : "오프라인 모드로 전환되었습니다. 38개 명소 기본 도슨트는 정상 작동합니다."
+            );
+          }
+        }
+
+        window.addEventListener("online", () => updateNetworkStatus(true));
+        window.addEventListener("offline", () => updateNetworkStatus(true));
+
+        // Modal Helpers
+        function openModal(el) {
+          if (el) el.classList.remove("hidden");
+        }
+        function closeModal(el) {
+          if (el) el.classList.add("hidden");
+        }
+        function closeWebcamModal() {
+          if (webcamStream) {
+            try {
+              webcamStream.getTracks().forEach((t) => t.stop());
+            } catch (e) {}
+            webcamStream = null;
+          }
+          if (webcamVideo) webcamVideo.srcObject = null;
+          closeModal(webcamModal);
+        }
+
+        // =====================================================================
+        // 5. FILTERING, SLIDER <-> GRID TOGGLE & PROGRESS UI
+        // =====================================================================
+        function getFilteredSpots() {
+          const q = searchQuery.trim().toLowerCase();
+          return ALL_SPOTS.filter((s) => {
+            if (selectedCity !== "all" && s.city !== selectedCity) return false;
+            if (showUnvisitedOnly && visitedSpots.has(s.id)) return false;
+            if (!q) return true;
+            const text = [s.koreanTitle, s.localName, s.cityLabel, s.era, s.badge, s.summary].join(" ").toLowerCase();
+            return text.includes(q);
+          });
+        }
+
+        function syncExpandViewUI(count) {
+          if (!presetSpotsContainer || !toggleExpandViewBtn || !expandViewLabel || !expandViewIcon) return;
+          presetSpotsContainer.className = isExpandedView ? "spots-grid" : "spots-slider";
+          toggleExpandViewBtn.setAttribute("aria-expanded", String(isExpandedView));
+          if (isExpandedView) {
+            expandViewLabel.textContent = "슬라이드로 접기";
+            expandViewIcon.innerHTML = "<polyline points=\"18 15 12 9 6 15\"/>";
+            toggleExpandViewBtn.className = "pill-btn active-terracotta";
+          } else {
+            expandViewLabel.textContent = `전체 펼치기 (${count}곳)`;
+            expandViewIcon.innerHTML = "<polyline points=\"6 9 12 15 18 9\"/>";
+            toggleExpandViewBtn.className = "pill-btn primary-navy";
+          }
+        }
+
+        function updateVisitedProgressUI() {
+          const total = ALL_SPOTS.length;
+          const done = ALL_SPOTS.filter((s) => visitedSpots.has(s.id)).length;
+          const pct = total ? Math.round((done / total) * 100) : 0;
+
+          if (headerProgressPill) headerProgressPill.textContent = `${done}/${total}`;
+          if (visitedProgressBadge) visitedProgressBadge.textContent = `${done} / ${total} 완주 (${pct}%)`;
+          if (visitedProgressBar) visitedProgressBar.style.width = `${pct}%`;
+
+          if (toggleVisitedBtn && visitedBtnLabel) {
+            const baseId = currentSpot.baseSpotId || currentSpot.id;
+            const visited = visitedSpots.has(baseId);
+            toggleVisitedBtn.classList.toggle("visited-active", visited);
+            visitedBtnLabel.textContent = visited ? "방문 완료됨" : "방문 완료 체크";
+          }
+        }
+
+        function renderCityTabs() {
+          if (!cityFilterContainer) return;
+          cityFilterContainer.innerHTML = "";
+          CITY_GROUPS.forEach((city) => {
+            const count = city.id === "all" ? ALL_SPOTS.length : ALL_SPOTS.filter((s) => s.city === city.id).length;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `city-tab${selectedCity === city.id ? " selected" : ""}`;
+            btn.innerHTML = `<span>${city.flag}</span><span>${city.label}</span><span class="city-count">${count}</span>`;
+            btn.addEventListener("click", () => {
+              selectedCity = city.id;
+              renderCityTabs();
+              renderPresetCards(false);
+            });
+            cityFilterContainer.appendChild(btn);
+          });
+        }
+
+        function renderPresetCards(scrollActive) {
+          if (!presetSpotsContainer) return;
+          const filtered = getFilteredSpots();
+          const cityObj = CITY_GROUPS.find((c) => c.id === selectedCity);
+          const headingPrefix = selectedCity === "all" ? "전체 일정 명소" : `${cityObj.flag} ${cityObj.label}`;
+          if (filteredSpotsHeading) filteredSpotsHeading.textContent = `${headingPrefix} · ${filtered.length}곳`;
+
+          syncExpandViewUI(filtered.length);
+          presetSpotsContainer.innerHTML = "";
+
+          if (!filtered.length) {
+            if (emptySearchState) emptySearchState.classList.remove("hidden");
+            return;
+          }
+          if (emptySearchState) emptySearchState.classList.add("hidden");
+
+          const activeBaseId = currentSpot.baseSpotId || currentSpot.id;
+          let activeCardEl = null;
+
+          filtered.forEach((spot) => {
+            const isSelected = activeBaseId === spot.id;
+            const isVisited = visitedSpots.has(spot.id);
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = `spot-card${isSelected ? " selected" : ""}`;
+            card.innerHTML = `
+              <div class="spot-card-top">
+                <span class="spot-city-pill">${spot.cityLabel}</span>
+                <div class="spot-card-icons">
+                  ${isVisited ? "<span class=\"visited-check-mark\" title=\"방문 완료\">✓</span>" : ""}
+                  <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </div>
+              </div>
+              <div class="spot-card-title">${spot.koreanTitle}</div>
+              <div class="spot-card-local">${spot.localName}</div>
+              <div class="spot-card-badge"># ${spot.badge}</div>
+            `;
+            card.addEventListener("click", () => {
+              currentUploadedBase64 = null;
+              if (aiAnalysisBadge) aiAnalysisBadge.classList.add("hidden");
+              loadSpotData(spot, true);
+              if (docentStageSection) docentStageSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            presetSpotsContainer.appendChild(card);
+            if (isSelected) activeCardEl = card;
+          });
+
+          if (scrollActive && activeCardEl) {
+            requestAnimationFrame(() => {
+              try {
+                activeCardEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+              } catch (e) {}
+            });
+          }
+        }
+
+        // =====================================================================
+        // 6. DOCENT STAGE LOADER & ORIGINAL WEB SPEECH API TTS ENGINE
+        // =====================================================================
+        function loadSpotData(spotData, autoStart) {
+          stopSpeech();
+          currentSpot = spotData;
+          currentSentenceIndex = 0;
+
+          if (aiContextLabel) aiContextLabel.textContent = `${spotData.cityLabel || "유럽"} · ${spotData.koreanTitle}`;
+          renderPresetCards(false);
+          updateVisitedProgressUI();
+
+          if (spotData.imageUrl && currentSpotImage && svgArtworkContainer) {
+            currentSpotImage.src = spotData.imageUrl;
+            currentSpotImage.classList.remove("hidden");
+            svgArtworkContainer.classList.add("hidden");
+          } else if (currentSpotImage && svgArtworkContainer) {
+            currentSpotImage.classList.add("hidden");
+            svgArtworkContainer.classList.remove("hidden");
+            svgArtworkContainer.innerHTML = renderThemeSvg(spotData.theme || "museum", spotData.koreanTitle);
+          }
+
+          if (spotCityBadge) spotCityBadge.textContent = spotData.cityLabel || "2027 유럽 여행";
+          if (spotEraBadge) spotEraBadge.textContent = spotData.era || "유럽 문화유산";
+          if (spotLocalName) spotLocalName.textContent = spotData.localName || "Europe Audio Guide";
+          if (spotKoreanTitle) spotKoreanTitle.textContent = spotData.koreanTitle || "유럽 도슨트";
+          if (spotSummaryText) spotSummaryText.textContent = spotData.summary || "";
+
+          if (viewingPointsContainer) {
+            viewingPointsContainer.innerHTML = "";
+            (spotData.viewingPoints || []).forEach((pt) => {
+              const chip = document.createElement("span");
+              chip.className = "vp-chip";
+              chip.innerHTML = `<span class="vp-diamond"></span><span>${pt}</span>`;
+              viewingPointsContainer.appendChild(chip);
+            });
+          }
+
+          renderTranscriptList();
+          updateActiveSubtitleUI(0);
+          if (autoStart) startSpeechFromIndex(0);
+        }
+
+        function renderTranscriptList() {
+          if (!transcriptListContainer) return;
+          transcriptListContainer.innerHTML = "";
+          (currentSpot.sentences || []).forEach((sentence, idx) => {
+            const row = document.createElement("div");
+            row.id = `transcript-row-${idx}`;
+            row.className = `transcript-row${idx === currentSentenceIndex ? " subtitle-active" : ""}`;
+            row.innerHTML = `<span class="transcript-num">${idx + 1}</span><p class="transcript-text">${sentence}</p>`;
+            row.addEventListener("click", () => startSpeechFromIndex(idx));
+            transcriptListContainer.appendChild(row);
+          });
+        }
+
+        function updateActiveSubtitleUI(index) {
+          const sentences = currentSpot.sentences || [];
+          if (!sentences.length) return;
+          const safeIdx = Math.max(0, Math.min(index, sentences.length - 1));
+          currentSentenceIndex = safeIdx;
+
+          if (activeSubtitleText) activeSubtitleText.textContent = sentences[safeIdx];
+          if (sentenceCounter) sentenceCounter.textContent = `${safeIdx + 1} / ${sentences.length}`;
+          if (subtitleProgressBar) subtitleProgressBar.style.width = `${((safeIdx + 1) / sentences.length) * 100}%`;
+
+          sentences.forEach((_, idx) => {
+            const row = $(`transcript-row-${idx}`);
+            if (!row) return;
+            row.classList.toggle("subtitle-active", idx === safeIdx);
+            if (idx === safeIdx) {
+              try {
+                row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              } catch (e) {}
+            }
+          });
+        }
+
+        function setPlayerPlayingUI(playing) {
+          isPlaying = playing;
+          if (playPauseIcon) {
+            playPauseIcon.innerHTML = playing
+              ? "<rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" fill=\"currentColor\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" fill=\"currentColor\"/>"
+              : "<polygon points=\"5 3 19 12 5 21 5 3\" fill=\"currentColor\"/>";
+          }
+          if (playPauseLabel) playPauseLabel.textContent = playing ? "일시정지" : "해설 듣기";
+          if (equalizerBox) equalizerBox.classList.toggle("playing", playing);
+          if (audioStateLabel) audioStateLabel.textContent = playing ? "음성 해설 중" : "일시정지됨";
+        }
+
+        // Exact Original Korean Voice Selection Priority (Google / Yuna / Sora / Natural)
+        function getKoreanVoice() {
+          if (!("speechSynthesis" in window)) return null;
+          const voices = window.speechSynthesis.getVoices();
+          return (
+            voices.find(
+              (v) =>
+                v.lang === "ko-KR" &&
+                (v.name.includes("Google") ||
+                  v.name.includes("Yuna") ||
+                  v.name.includes("Sora") ||
+                  v.name.includes("Natural"))
+            ) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ko")) ||
+            null
+          );
+        }
+
+        function getSelectedKoreanVoice() {
+          if (!("speechSynthesis" in window)) return null;
+          const voices = window.speechSynthesis.getVoices();
+          if (userSelectedVoiceURI) {
+            const chosen = voices.find((v) => v.voiceURI === userSelectedVoiceURI || v.name === userSelectedVoiceURI);
+            if (chosen) return chosen;
+          }
+          return getKoreanVoice();
+        }
+
+        function populateKoreanVoiceSelector() {
+          if (!voiceSelect || !("speechSynthesis" in window)) return;
+          const allVoices = window.speechSynthesis.getVoices() || [];
+          const koVoices = allVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("ko"));
+          const defaultVoice = getKoreanVoice();
+
+          voiceSelect.innerHTML = "";
+          if (!koVoices.length) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "기본 한국어 (ko-KR)";
+            voiceSelect.appendChild(opt);
+            return;
+          }
+
+          const ordered = defaultVoice
+            ? [defaultVoice, ...koVoices.filter((v) => v.voiceURI !== defaultVoice.voiceURI)]
+            : koVoices;
+
+          ordered.forEach((v) => {
+            const isDef = Boolean(defaultVoice && v.voiceURI === defaultVoice.voiceURI);
+            const opt = document.createElement("option");
+            opt.value = v.voiceURI || v.name;
+            const cleanName = String(v.name || "한국어 음성")
+              .replace(/^Microsoft\s+/i, "")
+              .replace(/\s+Online\s+\(Natural\)\s*-\s*Korean\s*\(Korea\)/i, " (Natural)")
+              .replace(/\s*-\s*Korean\s*\(South Korea\)/i, "");
+            opt.textContent = isDef ? `${cleanName} (기본)` : cleanName;
+            voiceSelect.appendChild(opt);
+          });
+
+          const active = getSelectedKoreanVoice();
+          if (active) voiceSelect.value = active.voiceURI || active.name;
+        }
+
+        function scheduleSubtitleFallback(sentenceText, totalLen) {
+          const duration = Math.max(3000, (sentenceText.length * 140) / speechRate);
+          fallbackTimer = setTimeout(() => {
+            if (isPlaying && currentSentenceIndex + 1 < totalLen) {
+              startSpeechFromIndex(currentSentenceIndex + 1);
+            } else {
+              setPlayerPlayingUI(false);
+              if (audioStateLabel) audioStateLabel.textContent = "해설 완료";
+            }
+          }, duration);
+        }
+
+        function startSpeechFromIndex(index) {
+          const sentences = currentSpot.sentences || [];
+          if (!sentences.length) return;
+          if (index >= sentences.length) {
+            stopSpeech();
+            if (audioStateLabel) audioStateLabel.textContent = "해설 완료";
+            return;
+          }
+
+          clearTimeout(fallbackTimer);
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+          updateActiveSubtitleUI(index);
+          setPlayerPlayingUI(true);
+
+          const sentenceText = sentences[index];
+          if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+            try {
+              if (voiceSelect && voiceSelect.options.length <= 1) populateKoreanVoiceSelector();
+              const utterance = new SpeechSynthesisUtterance(sentenceText);
+              utterance.lang = "ko-KR";
+              utterance.rate = speechRate;
+              utterance.pitch = 1.0;
+
+              const koVoice = getSelectedKoreanVoice();
+              if (koVoice) utterance.voice = koVoice;
+
+              utterance.onend = () => {
+                if (!isPlaying) return;
+                if (currentSentenceIndex + 1 < sentences.length) {
+                  startSpeechFromIndex(currentSentenceIndex + 1);
+                } else {
+                  setPlayerPlayingUI(false);
+                  if (audioStateLabel) audioStateLabel.textContent = "해설 완료";
+                }
+              };
+
+              utterance.onerror = () => {
+                if (!isPlaying) return;
+                scheduleSubtitleFallback(sentenceText, sentences.length);
+              };
+
+              activeUtterance = utterance;
+              window.speechSynthesis.speak(utterance);
+            } catch (e) {
+              scheduleSubtitleFallback(sentenceText, sentences.length);
+            }
+          } else {
+            scheduleSubtitleFallback(sentenceText, sentences.length);
+          }
+        }
+
+        function stopSpeech() {
+          clearTimeout(fallbackTimer);
+          if ("speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (e) {}
+          }
+          setPlayerPlayingUI(false);
+          if (audioStateLabel) audioStateLabel.textContent = "대기 중";
+        }
+
+        // =====================================================================
+        // 7. GEMINI VISION AI DOCENT (ONLINE ONLY WITH OFFLINE GUARD)
+        // =====================================================================
+        function checkOnlineForAi() {
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            showToast(OFFLINE_AI_TOAST);
+            return false;
+          }
+          return true;
+        }
+
+        async function fetchWithBackoff(url, options, retries = 4) {
+          let delay = 1000;
+          for (let i = 0; i < retries; i++) {
+            try {
+              const res = await fetch(url, options);
+              if (res.ok) return await res.json();
+              if (res.status !== 429 && res.status < 500) {
+                throw new Error(`API Error ${res.status}`);
+              }
+            } catch (err) {
+              if (i === retries - 1) throw err;
+            }
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+          }
+        }
+
+        async function analyzeWithGemini(base64Image, dataUrlPreview) {
+          if (!checkOnlineForAi()) return;
+          stopSpeech();
+
+          if (aiLoadingSubtext) {
+            aiLoadingSubtext.textContent = base64Image
+              ? `${currentSpot.cityLabel} · '${currentSpot.koreanTitle}' 컨텍스트로 사진 속 작품을 분석 중입니다.`
+              : `'${currentSpot.koreanTitle}'의 숨겨진 역사 비화와 디테일을 심층 작성 중입니다.`;
+          }
+          if (aiLoadingOverlay) aiLoadingOverlay.classList.remove("hidden");
+          if (docentStageSection) docentStageSection.scrollIntoView({ behavior: "smooth", block: "start" });
+
+          const userQuestion = customFocusInput ? customFocusInput.value.trim() : "";
+          const focusNote = userQuestion ? `사용자 질문: "${userQuestion}". 답변을 자연스럽게 포함하세요.` : "";
+
+          const systemInstruction = `당신은 2027년 유럽 24일 가족여행(스페인·이탈리아·프랑스)을 동행하는 전문 한국어 AI 도슨트입니다.
+현재 컨텍스트: ${currentSpot.cityLabel} - ${currentSpot.koreanTitle} (${currentSpot.localName})
+${base64Image ? "첨부된 사진 속 회화, 조각, 건축 디테일을 정확히 식별해 해설하세요." : "이 명소의 숨은 비화와 새로운 감상 포인트를 중심으로 심층 해설하세요."}
+${focusNote}
+음성(TTS)과 실시간 자막에 적합하도록 50~90자 내외의 자연스러운 구어체 5문장과 관람 포인트 3가지를 JSON으로 작성하세요.`;
+
+          const payload = {
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: base64Image ? "사진을 분석해 한국어 도슨트 해설 JSON을 생성해 주세요." : `${currentSpot.koreanTitle} 심층 도슨트 해설 JSON을 생성해 주세요.` },
+                  ...(base64Image ? [{ inlineData: { mimeType: "image/jpeg", data: base64Image } }] : [])
+                ]
+              }
+            ],
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  koreanTitle: { type: "STRING" },
+                  localName: { type: "STRING" },
+                  era: { type: "STRING" },
+                  summary: { type: "STRING" },
+                  viewingPoints: { type: "ARRAY", items: { type: "STRING" } },
+                  sentences: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["koreanTitle", "localName", "era", "summary", "viewingPoints", "sentences"]
+              }
+            }
+          };
+
+          const effectiveKey = getEffectiveApiKey();
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(effectiveKey)}`;
+
+          try {
+            const result = await fetchWithBackoff(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawJson) throw new Error("Empty response");
+            const parsed = JSON.parse(rawJson);
+
+            const newSpotObj = {
+              id: "custom_ai_" + Date.now(),
+              baseSpotId: currentSpot.baseSpotId || currentSpot.id,
+              city: currentSpot.city,
+              cityLabel: currentSpot.cityLabel,
+              theme: currentSpot.theme,
+              koreanTitle: parsed.koreanTitle,
+              localName: parsed.localName,
+              era: parsed.era,
+              summary: parsed.summary,
+              viewingPoints: Array.isArray(parsed.viewingPoints) ? parsed.viewingPoints : [],
+              sentences: Array.isArray(parsed.sentences) ? parsed.sentences : [],
+              imageUrl: dataUrlPreview || currentSpot.imageUrl || null
+            };
+
+            if (aiAnalysisBadge) aiAnalysisBadge.classList.remove("hidden");
+            loadSpotData(newSpotObj, true);
+            showToast("AI 도슨트 분석이 완료되어 해설을 시작합니다!");
+          } catch (err) {
+            showToast(
+              effectiveKey
+                ? "AI 연결에 실패했습니다. 네트워크 상태와 API 키를 확인해 주세요."
+                : "외부 실행 환경이라면 우측 상단 [API 키] 설정 후 AI 기능을 이용해 주세요."
+            );
+          } finally {
+            if (aiLoadingOverlay) aiLoadingOverlay.classList.add("hidden");
+          }
+        }
+
+        // Image Processing
+        function processImageFile(file) {
+          if (!file || !imageProcessCanvas) return;
+          if (!checkOnlineForAi()) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 1024;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              imageProcessCanvas.width = w;
+              imageProcessCanvas.height = h;
+              const ctx = imageProcessCanvas.getContext("2d");
+              if (!ctx) return;
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = imageProcessCanvas.toDataURL("image/jpeg", 0.85);
+              const base64Data = dataUrl.split(",")[1];
+              currentUploadedBase64 = base64Data;
+              analyzeWithGemini(base64Data, dataUrl);
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        // =====================================================================
+        // 8. SAFE EVENT BINDINGS
+        // =====================================================================
+        if (toggleExpandViewBtn) {
+          toggleExpandViewBtn.addEventListener("click", () => {
+            isExpandedView = !isExpandedView;
+            renderPresetCards(isExpandedView);
+          });
+        }
+
+        if (toggleUnvisitedOnlyBtn) {
+          toggleUnvisitedOnlyBtn.addEventListener("click", () => {
+            showUnvisitedOnly = !showUnvisitedOnly;
+            toggleUnvisitedOnlyBtn.classList.toggle("active-emerald", showUnvisitedOnly);
+            if (unvisitedFilterLabel) unvisitedFilterLabel.textContent = showUnvisitedOnly ? "미방문만 보는 중" : "미방문만 보기";
+            renderPresetCards(false);
+          });
+        }
+
+        if (spotSearchInput) {
+          spotSearchInput.addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", !searchQuery);
+            renderPresetCards(false);
+          });
+        }
+
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener("click", () => {
+            searchQuery = "";
+            if (spotSearchInput) spotSearchInput.value = "";
+            clearSearchBtn.classList.add("hidden");
+            renderPresetCards(false);
+          });
+        }
+
+        if (resetFiltersBtn) {
+          resetFiltersBtn.addEventListener("click", () => {
+            selectedCity = "all";
+            searchQuery = "";
+            showUnvisitedOnly = false;
+            if (spotSearchInput) spotSearchInput.value = "";
+            if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+            if (toggleUnvisitedOnlyBtn) toggleUnvisitedOnlyBtn.classList.remove("active-emerald");
+            if (unvisitedFilterLabel) unvisitedFilterLabel.textContent = "미방문만 보기";
+            renderCityTabs();
+            renderPresetCards(false);
+          });
+        }
+
+        // Camera / Gallery / Webcam / AI Re-analyze Triggers (with Offline Guard)
+        if (cameraTriggerBtn) {
+          cameraTriggerBtn.addEventListener("click", () => {
+            if (!checkOnlineForAi()) return;
+            if (cameraCaptureInput) cameraCaptureInput.click();
+          });
+        }
+
+        if (galleryTriggerBtn) {
+          galleryTriggerBtn.addEventListener("click", () => {
+            if (!checkOnlineForAi()) return;
+            if (galleryUploadInput) galleryUploadInput.click();
+          });
+        }
+
+        if (cameraCaptureInput) {
+          cameraCaptureInput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) {
+              processImageFile(e.target.files[0]);
+              e.target.value = "";
+            }
+          });
+        }
+
+        if (galleryUploadInput) {
+          galleryUploadInput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) {
+              processImageFile(e.target.files[0]);
+              e.target.value = "";
+            }
+          });
+        }
+
+        if (openWebcamBtn) {
+          openWebcamBtn.addEventListener("click", async () => {
+            if (!checkOnlineForAi()) return;
+            try {
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("No camera");
+              webcamStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+              });
+              if (webcamVideo) webcamVideo.srcObject = webcamStream;
+              openModal(webcamModal);
+            } catch (err) {
+              showToast("실시간 카메라 접근이 제한되어 기본 사진 촬영 창을 엽니다.");
+              if (cameraCaptureInput) cameraCaptureInput.click();
+            }
+          });
+        }
+
+        if (closeWebcamBtn) closeWebcamBtn.addEventListener("click", closeWebcamModal);
+
+        if (snapPhotoBtn) {
+          snapPhotoBtn.addEventListener("click", () => {
+            if (!webcamVideo || !webcamVideo.videoWidth || !imageProcessCanvas) return;
+            imageProcessCanvas.width = webcamVideo.videoWidth;
+            imageProcessCanvas.height = webcamVideo.videoHeight;
+            const ctx = imageProcessCanvas.getContext("2d");
+            if (!ctx) return;
+            ctx.drawImage(webcamVideo, 0, 0, imageProcessCanvas.width, imageProcessCanvas.height);
+            const dataUrl = imageProcessCanvas.toDataURL("image/jpeg", 0.85);
+            const base64Data = dataUrl.split(",")[1];
+            currentUploadedBase64 = base64Data;
+            closeWebcamModal();
+            analyzeWithGemini(base64Data, dataUrl);
+          });
+        }
+
+        if (reAnalyzeAiBtn) {
+          reAnalyzeAiBtn.addEventListener("click", () => {
+            if (!checkOnlineForAi()) return;
+            if (currentUploadedBase64) {
+              analyzeWithGemini(currentUploadedBase64, currentSpot.imageUrl);
+            } else {
+              analyzeWithGemini(null, null);
+            }
+          });
+        }
+
+        // Player Controls
+        if (playPauseBtn) {
+          playPauseBtn.addEventListener("click", () => {
+            if (isPlaying) stopSpeech();
+            else startSpeechFromIndex(currentSentenceIndex);
+          });
+        }
+
+        if (prevSentenceBtn) {
+          prevSentenceBtn.addEventListener("click", () => {
+            startSpeechFromIndex(Math.max(0, currentSentenceIndex - 1));
+          });
+        }
+
+        if (nextSentenceBtn) {
+          nextSentenceBtn.addEventListener("click", () => {
+            const len = (currentSpot.sentences || []).length;
+            startSpeechFromIndex(Math.min(len - 1, currentSentenceIndex + 1));
+          });
+        }
+
+        if (stopAudioBtn) {
+          stopAudioBtn.addEventListener("click", () => {
+            stopSpeech();
+            updateActiveSubtitleUI(0);
+          });
+        }
+
+        document.querySelectorAll(".rate-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const r = parseFloat(btn.dataset.rate);
+            if (!Number.isNaN(r)) speechRate = r;
+            document.querySelectorAll(".rate-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            if (isPlaying) startSpeechFromIndex(currentSentenceIndex);
+          });
+        });
+
+        if (voiceSelect) {
+          voiceSelect.addEventListener("change", (e) => {
+            userSelectedVoiceURI = e.target.value || "";
+            const v = getSelectedKoreanVoice();
+            if (v) showToast(`해설 음성이 '${v.name}'(으)로 선택되었습니다.`);
+            if (isPlaying) startSpeechFromIndex(currentSentenceIndex);
+          });
+        }
+
+        // Prev / Next Spot Jump
+        function jumpSpot(delta) {
+          const baseId = currentSpot.baseSpotId || currentSpot.id;
+          const idx = ALL_SPOTS.findIndex((s) => s.id === baseId);
+          const nextIdx = (idx + delta + ALL_SPOTS.length) % ALL_SPOTS.length;
+          const target = ALL_SPOTS[nextIdx];
+          currentUploadedBase64 = null;
+          if (aiAnalysisBadge) aiAnalysisBadge.classList.add("hidden");
+          if (selectedCity !== "all" && selectedCity !== target.city) {
+            selectedCity = target.city;
+            renderCityTabs();
+          }
+          loadSpotData(target, false);
+          showToast(`${delta > 0 ? "다음" : "이전"} 명소: ${target.koreanTitle}`);
+        }
+
+        if (prevSpotNavBtn) prevSpotNavBtn.addEventListener("click", () => jumpSpot(-1));
+        if (nextSpotNavBtn) nextSpotNavBtn.addEventListener("click", () => jumpSpot(1));
+
+        // Visited Toggle
+        if (toggleVisitedBtn) {
+          toggleVisitedBtn.addEventListener("click", () => {
+            const baseId = currentSpot.baseSpotId || currentSpot.id;
+            if (visitedSpots.has(baseId)) {
+              visitedSpots.delete(baseId);
+              showToast("방문 완료 표시를 해제했습니다.");
+            } else {
+              visitedSpots.add(baseId);
+              showToast(`'${currentSpot.koreanTitle}' 방문 완료로 체크되었습니다!`);
+            }
+            saveVisitedSet(visitedSpots);
+            updateVisitedProgressUI();
+            renderPresetCards(false);
+          });
+        }
+
+        // Copy Script (Clipboard API + textarea execCommand fallback)
+        function fallbackCopyText(text) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand("copy");
+          } catch (e) {}
+          document.body.removeChild(ta);
+        }
+
+        if (copyScriptBtn) {
+          copyScriptBtn.addEventListener("click", async () => {
+            const fullText = `[${currentSpot.koreanTitle} - ${currentSpot.localName}]\n(${currentSpot.cityLabel} · ${currentSpot.era})\n\n` + (currentSpot.sentences || []).join("\n");
+            try {
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                await navigator.clipboard.writeText(fullText);
+              } else {
+                fallbackCopyText(fullText);
+              }
+            } catch (e) {
+              fallbackCopyText(fullText);
+            }
+            showToast("전체 도슨트 대본이 클립보드에 복사되었습니다.");
+          });
+        }
+
+        // Tips & API Key Modals
+        if (guideTipBtn) guideTipBtn.addEventListener("click", () => openModal(tipsModal));
+        if (closeTipsBtn) closeTipsBtn.addEventListener("click", () => closeModal(tipsModal));
+        if (confirmTipsBtn) confirmTipsBtn.addEventListener("click", () => closeModal(tipsModal));
+
+        function updateApiKeyIndicator() {
+          if (apiKeyStatusDot) apiKeyStatusDot.classList.toggle("hidden", !getEffectiveApiKey());
+        }
+
+        if (apiKeyBtn) {
+          apiKeyBtn.addEventListener("click", () => {
+            if (geminiApiKeyInput) {
+              geminiApiKeyInput.value = getEffectiveApiKey();
+              geminiApiKeyInput.type = "password";
+            }
+            openModal(apiKeyModal);
+          });
+        }
+        if (closeApiKeyBtn) closeApiKeyBtn.addEventListener("click", () => closeModal(apiKeyModal));
+
+        if (toggleApiKeyVisibilityBtn && geminiApiKeyInput) {
+          toggleApiKeyVisibilityBtn.addEventListener("click", () => {
+            geminiApiKeyInput.type = geminiApiKeyInput.type === "password" ? "text" : "password";
+          });
+        }
+
+        if (saveApiKeyBtn && geminiApiKeyInput) {
+          saveApiKeyBtn.addEventListener("click", () => {
+            const val = geminiApiKeyInput.value.trim();
+            safeSetStorage(STORAGE_KEY_API, val || null);
+            updateApiKeyIndicator();
+            closeModal(apiKeyModal);
+            showToast(val ? "Gemini API 키가 기기에 저장되었습니다." : "기본 런타임 API 키 모드로 설정되었습니다.");
+          });
+        }
+
+        if (clearApiKeyBtn && geminiApiKeyInput) {
+          clearApiKeyBtn.addEventListener("click", () => {
+            geminiApiKeyInput.value = "";
+            safeSetStorage(STORAGE_KEY_API, null);
+            updateApiKeyIndicator();
+            showToast("저장된 API 키를 초기화했습니다.");
+          });
+        }
+
+        // Backdrop Click & ESC Key Closing
+        [tipsModal, apiKeyModal].forEach((m) => {
+          if (m) {
+            m.addEventListener("click", (e) => {
+              if (e.target === m) closeModal(m);
+            });
+          }
+        });
+        if (webcamModal) {
+          webcamModal.addEventListener("click", (e) => {
+            if (e.target === webcamModal) closeWebcamModal();
+          });
+        }
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeModal(tipsModal);
+            closeModal(apiKeyModal);
+            closeWebcamModal();
+          }
+        });
+
+        // =====================================================================
+        // 9. INITIALIZE VOICES, NETWORK BADGE & FIRST SPOT
+        // =====================================================================
+        if ("speechSynthesis" in window) {
+          try {
+            populateKoreanVoiceSelector();
+            window.speechSynthesis.onvoiceschanged = () => populateKoreanVoiceSelector();
+            setTimeout(populateKoreanVoiceSelector, 250);
+            setTimeout(populateKoreanVoiceSelector, 1000);
+          } catch (e) {}
+        }
+
+        updateNetworkStatus(false);
+        updateApiKeyIndicator();
+        renderCityTabs();
+        loadSpotData(ALL_SPOTS[0], false);
+      });
+    })();
+  </script>
+</body>
+</html>
