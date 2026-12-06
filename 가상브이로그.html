@@ -55,7 +55,13 @@
     max-width: 1220px;
     margin: 0 auto;
     padding: 16px 14px 68px;
+    display: flex;
+    flex-direction: column;
   }
+  .vlog-section { order: -1; }
+  .top-header { order: 0; }
+  .day-selector-wrap { order: 1; }
+  .timeline-section { order: 2; }
 
   /* Header - Documentary Masthead */
   .top-header {
@@ -1361,11 +1367,58 @@
   }
 
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* Focused phone landscape player */
+  .mobile-progress { order:-2; padding:7px 12px 9px; background:#0c1019; }
+  .mobile-progress-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.78rem; font-weight:800; }
+  .mobile-progress-track { height:5px; margin-top:6px; border-radius:99px; background:#263044; overflow:hidden; }
+  .mobile-progress-fill { width:0; height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); transition:width .35s ease; }
+  .top-header, .timeline-section, .voice-bar, .spot-gallery-wrap { display:none !important; }
+  .stage-arrow, .hud-top, #btn-play, #btn-letterbox, #btn-chapter-card, #btn-photo-cycle,
+  .player-controls .ctrl-group:nth-child(2), #route-open-maps { display:none !important; }
+  .hud-bottom .subtitle-narration, .hud-bottom .step-progress, .hud-bottom .spot-cat-badge { display:none !important; }
+  .vlog-section { order:-1; display:flex; flex:1; flex-direction:column; min-height:0; margin:0; }
+  .vlog-main-row { flex:1; min-height:0; }
+  .vlog-main-row .vlog-stage { min-height:0; }
+  .route-preview { min-height:0; display:flex; flex-direction:column; }
+  .route-preview-map { flex:1; min-height:0; height:auto; }
+  .route-preview-note { display:none; }
+  .route-preview-head { margin-bottom:5px; }
+  .route-preview-title { font-size:.82rem; }
+  .route-preview-points { font-size:.74rem; line-height:1.25; }
+  .player-controls { flex:none; padding:7px; }
+  .player-controls .ctrl-group:first-child { width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .player-controls .ctrl-btn { min-width:0; justify-content:center; padding:8px 4px; font-size:.72rem; white-space:nowrap; }
+  @media (orientation:landscape) and (max-height:650px) {
+    html, body { height:100%; overflow:hidden; }
+    .app-shell { width:100%; max-width:none; height:100dvh; padding:4px 6px; gap:4px; }
+    .mobile-progress { flex:none; padding:3px 8px 4px; }
+    .mobile-progress-top { font-size:.72rem; }
+    .mobile-progress-track { height:4px; margin-top:3px; }
+    .vlog-section { flex:1; min-height:0; }
+    .vlog-main-row { flex:1; min-height:0; flex-direction:row; gap:7px; padding:7px; }
+    .vlog-main-row .vlog-stage { flex:1.2 1 60%; width:auto; aspect-ratio:auto; height:auto; min-height:0; }
+    .route-preview { flex:1 1 40%; min-width:0; padding:8px; }
+    .route-preview-map { min-height:0; }
+    .player-controls { padding:5px 7px; }
+    .player-controls .ctrl-btn { min-height:34px; padding:5px 3px; }
+    .hud-bottom { left:9px; right:9px; bottom:8px; }
+    .subtitle-title { font-size:clamp(.8rem,2vw,1rem); }
+    .chapter-overlay { display:none !important; }
+  }
 </style>
 </head>
 <body>
 
 <div class="app-shell">
+  <div class="mobile-progress" aria-label="다큐 일정 진행률">
+    <div class="mobile-progress-top">
+      <span id="mobile-day-label">24일 일정 중 DAY 1</span>
+      <span id="mobile-scene-label">씬 1 / 116</span>
+    </div>
+    <div class="mobile-progress-track" role="progressbar" aria-label="전체 일정 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="mobile-progress-fill" class="mobile-progress-fill"></div>
+    </div>
+  </div>
   <!-- Header -->
   <header class="top-header">
     <div class="header-top-row">
@@ -1608,8 +1661,8 @@
     photoCycleOn: true,
     letterboxOn: true,
     chapterCardOn: true,
-    ttsOn: false,
-    speechRate: 1.0,
+    ttsOn: true,
+    speechRate: 1.3,
     selectedVoiceURI: '',
     activeLayer: 'a',
     kbVariant: 0,
@@ -1688,6 +1741,9 @@
     routeHiddenMsg: document.getElementById('route-hidden-msg'),
     routePreviewPoints: document.getElementById('route-preview-points'),
     routeOpenMaps: document.getElementById('route-open-maps'),
+    mobileDayLabel: document.getElementById('mobile-day-label'),
+    mobileSceneLabel: document.getElementById('mobile-scene-label'),
+    mobileProgressFill: document.getElementById('mobile-progress-fill'),
     lightboxModal: document.getElementById('lightbox-modal'),
     lightboxTitle: document.getElementById('lightbox-title'),
     lightboxImg: document.getElementById('lightbox-img'),
@@ -1850,6 +1906,7 @@
   let silentFailTimer = null;
   let speakDelayTimer = null;
   let speechSessionId = 0;
+  let narrationHasStarted = false;
 
   function setVoiceStatus(type, msg) {
     el.voiceStatus.className = 'voice-status-badge' + (type ? ' ' + type : '');
@@ -1956,6 +2013,7 @@
 
       utter.onstart = () => {
         if (mySession !== speechSessionId) return;
+        narrationHasStarted = true;
         started = true;
         clearTimeout(silentFailTimer);
         setVoiceStatus('speaking', '🗣️ 다큐멘터리 나레이션 재생 중... (' + state.speechRate + 'x)');
@@ -2191,7 +2249,20 @@
       originSpot = prevDay.spots[prevDay.spots.length - 1];
     }
 
-    // Hide ground route only on explicit flight/start legs
+    // Show the first scene's location immediately; only hide route lines for flight legs.
+    if (!originSpot) {
+      const placeQuery = spot.mapQ || spot.name + ', ' + dayObj.city;
+      const placeEnc = encodeURIComponent(placeQuery);
+      el.routePreviewPoints.textContent = '현재 포인트 · ' + spot.name;
+      el.routeOpenMaps.href = 'https://www.google.com/maps/search/?api=1&query=' + placeEnc;
+      el.routeOpenMaps.textContent = 'Google 지도에서 열기 ↗';
+      el.routeOpenMaps.style.display = 'inline-flex';
+      el.routeHiddenBox.style.display = 'none';
+      el.routePreviewMap.src = 'https://maps.google.com/maps?q=' + placeEnc + '&hl=ko&output=embed';
+      el.routePreviewMap.style.display = 'block';
+      return;
+    }
+
     if (spot.routeMode === 'hide' || (!originSpot && !spot.routeOriginQ)) {
       const msg = !originSpot
         ? '여정의 첫 번째 씬입니다. 다음 씬으로 이동하면 구간 경로가 표시됩니다.'
@@ -2268,9 +2339,21 @@
     }
   }
 
+  function updateMobileProgress() {
+    const dayObj = TRIP_DATA[state.dayIdx];
+    const totalScenes = TRIP_DATA.reduce((sum, day) => sum + day.spots.length, 0);
+    const completedScenes = TRIP_DATA.slice(0, state.dayIdx).reduce((sum, day) => sum + day.spots.length, 0) + state.spotIdx + 1;
+    const percent = totalScenes ? Math.min(100, (completedScenes / totalScenes) * 100) : 0;
+    el.mobileDayLabel.textContent = TRIP_DATA.length + '일 일정 중 DAY ' + dayObj.day + ' · ' + dayObj.date;
+    el.mobileSceneLabel.textContent = '오늘 씬 ' + (state.spotIdx + 1) + '/' + dayObj.spots.length + ' · 전체 ' + completedScenes + '/' + totalScenes;
+    el.mobileProgressFill.style.width = percent + '%';
+    el.mobileProgressFill.parentElement.setAttribute('aria-valuenow', String(Math.round(percent)));
+  }
+
   function renderStage(fromUserClick) {
     const dayObj = TRIP_DATA[state.dayIdx];
     const spot = dayObj.spots[state.spotIdx];
+    updateMobileProgress();
     renderRoutePreview();
     const token = ++stageLoadToken;
     state.photoIdx = 0;
@@ -2538,6 +2621,21 @@
     stopSpeaking();
   }
 
+  function unlockInitialNarration() {
+    if (narrationHasStarted || !state.ttsOn || !state.isPlaying || !('speechSynthesis' in window)) return;
+    if (window.speechSynthesis.speaking) {
+      narrationHasStarted = true;
+      return;
+    }
+    populateVoices();
+    const spot = TRIP_DATA[state.dayIdx].spots[state.spotIdx];
+    speakKorean(spot.name + '. ' + spot.narration, { immediate: true });
+  }
+
+  // Mobile browsers may require a user gesture before allowing speech synthesis.
+  document.addEventListener('pointerdown', unlockInitialNarration, { once: true, capture: true });
+  document.addEventListener('keydown', unlockInitialNarration, { once: true, capture: true });
+
   /* =========================================================
      14. EVENT LISTENERS
      ========================================================= */
@@ -2689,6 +2787,14 @@
      15. INIT
      ========================================================= */
   updateWishlistUI();
+  state.isPlaying = true;
+  el.btnPlay.textContent = '⏸ 일시정지';
+  el.btnVoiceToggle.classList.add('on');
+  el.btnVoiceToggle.textContent = '🔊 다큐 나레이션 ON';
+  el.rateGroup.querySelectorAll('.rate-btn').forEach(btn => {
+    btn.classList.toggle('active', parseFloat(btn.getAttribute('data-rate')) === state.speechRate);
+  });
+  populateVoices();
   selectDay(0, 0, false, false);
 })();
 </script>
