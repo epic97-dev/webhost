@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 우리 가족 유럽 24일 가상 브이로그</title>
+<style>
+  :root {
+    --bg-main: #090e1a;
+    --bg-card: #111827;
+    --bg-elevated: #1e293b;
+    --bg-hover: #283548;
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.36);
+    --text-main: #f8fafc;
+    --text-sub: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent: #f59e0b;
+    --sky: #38bdf8;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, select { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  a { color: inherit; text-decoration: none; }
+
+  ::-webkit-scrollbar { height: 6px; width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 14px 64px;
+  }
+
+  /* Header */
+  .top-header {
+    background: linear-gradient(135deg, #131c31 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .header-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .brand-area h1 {
+    font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-sub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .btn-pill:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+  .btn-pill.wishlist-btn {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fecdd3;
+  }
+
+  .btn-pill.map-btn {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: rgba(56, 189, 248, 0.36);
+    color: #bae6fd;
+  }
+
+  .count-badge {
+    background: var(--rose);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* Country Chapter Tabs */
+  .chapter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chapter-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid var(--border);
+    transition: all 0.18s ease;
+  }
+
+  .chapter-tab:hover { background: var(--bg-hover); color: #fff; }
+  .chapter-tab.active {
+    background: var(--accent);
+    color: #090e1a;
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  }
+
+  /* Day Selector Strip */
+  .day-selector-wrap { margin-bottom: 16px; }
+  .day-selector {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scroll-behavior: smooth;
+  }
+
+  .day-pill {
+    flex: 0 0 auto;
+    min-width: 118px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    text-align: left;
+    transition: all 0.18s ease;
+  }
+
+  .day-pill:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+  .day-pill.active {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.15));
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45);
+  }
+
+  .day-pill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .day-pill-date { color: var(--text-muted); font-weight: 600; }
+  .day-pill-city {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 132px;
+  }
+
+  /* Main Vlog Player */
+  .vlog-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+
+  .vlog-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 320px;
+    max-height: 600px;
+    overflow: hidden;
+    background: #0f172a;
+    user-select: none;
+  }
+
+  @media (max-width: 640px) {
+    .vlog-stage {
+      aspect-ratio: 4 / 3;
+      min-height: 330px;
+    }
+  }
+
+  .stage-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transition: background 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage-backdrop-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(15, 23, 42, 0.56);
+    padding: 8px 16px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    transition: opacity 0.35s ease;
+  }
+
+  /* Dual-layer crossfade images */
+  .stage-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.75s ease;
+    transform-origin: center center;
+    pointer-events: none;
+  }
+
+  .stage-photo.active { opacity: 1; }
+  .stage-photo.kenburns {
+    animation: kenburns 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes kenburns {
+    0%   { transform: scale(1.0) translate(0%, 0%); }
+    100% { transform: scale(1.09) translate(-1.6%, -1.1%); }
+  }
+
+  .stage-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(2, 6, 23, 0.68) 0%,
+      rgba(2, 6, 23, 0.06) 30%,
+      rgba(2, 6, 23, 0.16) 54%,
+      rgba(2, 6, 23, 0.93) 100%
+    );
+  }
+
+  /* On-stage Photo Prev/Next Arrows */
+  .stage-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(2, 6, 23, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    transition: all 0.16s ease;
+  }
+
+  .stage-arrow:hover {
+    background: rgba(245, 158, 11, 0.9);
+    color: #090e1a;
+    border-color: transparent;
+  }
+
+  .stage-arrow.prev { left: 14px; }
+  .stage-arrow.next { right: 14px; }
+
+  /* HUD Top */
+  .hud-top {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(2, 6, 23, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+  }
+
+  .hud-photo-counter {
+    background: rgba(14, 165, 233, 0.85);
+    color: #022c22;
+    border: none;
+    font-weight: 800;
+  }
+
+  .rec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  .hud-highlight {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #090e1a;
+    border: none;
+    font-weight: 800;
+  }
+
+  .eq-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: rgba(16, 185, 129, 0.9);
+    color: #022c22;
+  }
+
+  .eq-badge.speaking { display: inline-flex; }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+
+  .eq-bars span {
+    width: 3px;
+    background: #022c22;
+    border-radius: 2px;
+    animation: eqBounce 0.7s infinite ease-in-out;
+  }
+
+  .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
+  .eq-bars span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+
+  .hud-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    transition: background 0.15s ease;
+  }
+
+  .hud-btn:hover { background: rgba(30, 41, 59, 0.92); }
+  .hud-btn.hearted { background: rgba(244, 63, 94, 0.88); border-color: #fda4af; }
+
+  /* Bottom Subtitle & Photo Dots */
+  .hud-bottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 5;
+  }
+
+  .subtitle-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .subtitle-left-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .spot-cat-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #fff;
+  }
+
+  .cat-명소 { background: #0284c7; }
+  .cat-식당 { background: #ea580c; }
+  .cat-숙소 { background: #4f46e5; }
+  .cat-교통 { background: #059669; }
+
+  .subtitle-title {
+    font-size: clamp(1.05rem, 2.3vw, 1.45rem);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Photo Dots */
+  .photo-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(2, 6, 23, 0.56);
+    padding: 5px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .photo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.36);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .photo-dot.active {
+    width: 22px;
+    background: var(--accent);
+  }
+
+  .subtitle-narration {
+    font-size: clamp(0.84rem, 1.6vw, 0.98rem);
+    color: #f1f5f9;
+    background: rgba(2, 6, 23, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+
+  .step-progress {
+    display: flex;
+    gap: 5px;
+    width: 100%;
+  }
+
+  .step-seg {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+    cursor: pointer;
+  }
+
+  .step-seg.done { background: var(--accent); }
+  .step-seg.current { background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.85); }
+
+  /* Player Controls Bar */
+  .player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #0f172a;
+    border-top: 1px solid var(--border);
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ctrl-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+  .ctrl-btn.primary {
+    background: var(--accent);
+    color: #090e1a;
+    border-color: var(--accent);
+    padding: 8px 18px;
+    font-weight: 800;
+  }
+
+  .ctrl-btn.primary:hover { background: #fbbf24; }
+  .ctrl-btn.active-toggle {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
+  }
+
+  /* VOICE NARRATION BAR */
+  .voice-bar {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(56, 189, 248, 0.08));
+    border-top: 1px solid rgba(56, 189, 248, 0.24);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .voice-bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .voice-toggle-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-sub);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .voice-toggle-btn.on {
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    color: #022c22;
+    border-color: transparent;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+  }
+
+  .voice-test-btn {
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #e0f2fe;
+  }
+
+  .voice-test-btn:hover { background: rgba(56, 189, 248, 0.28); }
+
+  .voice-select {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #0f172a;
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    max-width: 240px;
+  }
+
+  .rate-group {
+    display: inline-flex;
+    align-items: center;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .rate-btn {
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .rate-btn.active { background: var(--sky); color: #090e1a; }
+
+  .voice-status-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  .voice-status-badge.speaking {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+  }
+
+  .voice-status-badge.warning {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+  }
+
+  /* PER-SPOT MULTI-PHOTO GALLERY STRIP (5+ PHOTOS) */
+  .spot-gallery-wrap {
+    padding: 14px 16px 16px;
+    background: rgba(15, 23, 42, 0.82);
+    border-top: 1px solid var(--border);
+  }
+
+  .gallery-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .gallery-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gallery-count-pill {
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .spot-gallery-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .spot-photo-card {
+    flex: 0 0 156px;
+    height: 102px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    background: var(--bg-elevated);
+    border: 2px solid transparent;
+    transition: all 0.18s ease;
+    cursor: pointer;
+  }
+
+  .spot-photo-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .spot-photo-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+  }
+
+  .spot-photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-num-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(2, 6, 23, 0.76);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .spot-photo-card.active .photo-num-badge {
+    background: var(--accent);
+    color: #090e1a;
+  }
+
+  .gallery-skeleton {
+    flex: 0 0 156px;
+    height: 102px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, #1e293b 25%, #283548 50%, #1e293b 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Detailed Daily Timeline */
+  .timeline-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .day-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(245, 158, 11, 0.08));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .day-banner-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .day-badge {
+    background: var(--accent);
+    color: #090e1a;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .day-banner h2 { font-size: clamp(1.02rem, 2.2vw, 1.25rem); font-weight: 800; }
+  .day-banner p { font-size: 0.86rem; color: var(--text-sub); }
+
+  .timeline-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .timeline-card {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: rgba(30, 41, 59, 0.45);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    align-items: flex-start;
+  }
+
+  .timeline-card:hover { background: rgba(30, 41, 59, 0.85); border-color: var(--border-strong); }
+  .timeline-card.active {
+    background: rgba(245, 158, 11, 0.11);
+    border-color: var(--accent);
+  }
+
+  .tl-step {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  .tl-body { flex: 1; min-width: 0; }
+
+  .tl-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .tl-time { font-size: 0.78rem; font-weight: 800; color: var(--sky); font-variant-numeric: tabular-nums; }
+  .tl-transport {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: rgba(15, 23, 42, 0.75);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .tl-photo-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #bae6fd;
+    background: rgba(14, 165, 233, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .tl-name {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tl-star {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #090e1a;
+    background: #fbbf24;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .tl-desc { font-size: 0.84rem; color: var(--text-sub); margin-bottom: 10px; }
+  .tl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tl-thumb {
+    flex: 0 0 96px;
+    height: 72px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .tl-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .tl-thumb img.loaded { opacity: 1; }
+
+  @media (max-width: 560px) {
+    .tl-thumb { display: none; }
+  }
+
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    transition: all 0.15s ease;
+  }
+
+  .mini-btn:hover { background: var(--bg-hover); color: #fff; }
+  .mini-btn.hearted {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: rgba(244, 63, 94, 0.55);
+    color: #fda4af;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(2, 6, 23, 0.88);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-box.lightbox-box { max-width: 1000px; }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #0f172a;
+    gap: 10px;
+  }
+
+  .modal-header h3 { font-size: 1rem; font-weight: 800; }
+
+  .modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .modal-content { padding: 16px 18px; overflow-y: auto; }
+
+  .lightbox-stage {
+    position: relative;
+    width: 100%;
+    background: #020617;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    max-height: 58vh;
+    overflow: hidden;
+  }
+
+  .lightbox-stage img {
+    max-width: 100%;
+    max-height: 58vh;
+    object-fit: contain;
+  }
+
+  .lb-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lb-arrow:hover { background: var(--accent); color: #090e1a; }
+  .lb-arrow.prev { left: 12px; }
+  .lb-arrow.next { right: 12px; }
+
+  .lightbox-caption {
+    padding: 10px 18px;
+    font-size: 0.86rem;
+    color: var(--text-sub);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .lightbox-thumbs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 18px 14px;
+    background: #0f172a;
+    border-top: 1px solid var(--border);
+  }
+
+  .lb-thumb {
+    flex: 0 0 92px;
+    height: 62px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: all 0.15s ease;
+  }
+
+  .lb-thumb:hover { opacity: 0.95; }
+  .lb-thumb.active { border-color: var(--accent); opacity: 1; }
+  .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .wishlist-empty { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.9rem; }
+  .wishlist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .wishlist-item-info { cursor: pointer; flex: 1; }
+  .wishlist-item-sub { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
+  .wishlist-item-title { font-size: 0.9rem; font-weight: 800; color: #fff; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid var(--border-strong);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="top-header">
+    <div class="header-top-row">
+      <div class="brand-area">
+        <h1>🎬 2027 우리 가족 유럽 24일 가상 브이로그</h1>
+        <p class="brand-sub">스페인 · 이탈리아 · 프랑스 | 2027.1.30(토) ~ 2.22(월) · 포인트별 5~8장 멀티 포토 투어</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-wishlist" class="btn-pill wishlist-btn" type="button">
+          ❤️ 우리가 고른 기대 포인트 <span id="wishlist-count" class="count-badge">0</span>
+        </button>
+        <a href="index.html" class="btn-pill map-btn">
+          🗺️ 일정 지도로 돌아가기
+        </a>
+      </div>
+    </div>
+
+    <div class="chapter-tabs" id="chapter-tabs">
+      <button class="chapter-tab active" data-filter="all" type="button">🌍 전체 24일</button>
+      <button class="chapter-tab" data-filter="spain" type="button">🇪🇸 스페인 (D1–13)</button>
+      <button class="chapter-tab" data-filter="italy" type="button">🇮🇹 이탈리아 (D14–21)</button>
+      <button class="chapter-tab" data-filter="france" type="button">🇫🇷 프랑스 (D22–24)</button>
+    </div>
+  </header>
+
+  <!-- 24-Day Selector -->
+  <section class="day-selector-wrap" aria-label="일차 선택">
+    <div class="day-selector" id="day-selector"></div>
+  </section>
+
+  <!-- Cinematic Virtual Vlog Player -->
+  <section class="vlog-section" aria-label="가상 브이로그 플레이어">
+    <div class="vlog-stage">
+      <div class="stage-backdrop" id="stage-backdrop">
+        <span class="stage-backdrop-label" id="stage-backdrop-label">📷 현장 사진 불러오는 중...</span>
+      </div>
+      <!-- Dual-layer crossfade images -->
+      <img id="stage-photo-a" class="stage-photo" alt="여행지 현장 사진 A" referrerpolicy="no-referrer">
+      <img id="stage-photo-b" class="stage-photo" alt="여행지 현장 사진 B" referrerpolicy="no-referrer">
+      <div class="stage-vignette"></div>
+
+      <!-- On-stage photo arrows -->
+      <button id="btn-photo-prev" class="stage-arrow prev" type="button" aria-label="이전 사진">‹</button>
+      <button id="btn-photo-next" class="stage-arrow next" type="button" aria-label="다음 사진">›</button>
+
+      <!-- Camcorder HUD Top -->
+      <div class="hud-top">
+        <div class="hud-left">
+          <span class="hud-chip"><span class="rec-dot"></span> REC</span>
+          <span class="hud-chip" id="hud-day-time">DAY 1 · 12:10</span>
+          <span class="hud-chip" id="hud-city-transport">마드리드 · ✈️ 대한항공</span>
+          <span class="hud-chip hud-photo-counter" id="hud-photo-counter">📷 1 / 5</span>
+          <span class="hud-chip hud-highlight" id="hud-highlight" style="display:none;">⭐ 필수</span>
+          <span class="eq-badge" id="hud-eq">
+            <span class="eq-bars"><span></span><span></span><span></span></span>
+            나레이션 중
+          </span>
+        </div>
+        <div class="hud-right">
+          <button id="btn-stage-heart" class="hud-btn" type="button">🤍 기대돼요</button>
+          <button id="btn-lightbox" class="hud-btn" type="button">🔍 크게 보기</button>
+        </div>
+      </div>
+
+      <!-- Bottom Subtitle & Photo Dots -->
+      <div class="hud-bottom">
+        <div class="subtitle-title-row">
+          <div class="subtitle-left-group">
+            <span class="spot-cat-badge cat-교통" id="sub-cat">교통</span>
+            <h2 class="subtitle-title" id="sub-title">인천 공항 출발</h2>
+          </div>
+          <div class="photo-dots" id="photo-dots" aria-label="현재 포인트 사진 선택"></div>
+        </div>
+        <div class="subtitle-narration" id="sub-narration">
+          드디어 기다리던 4인 가족의 24일 유럽 여행이 시작됩니다!
+        </div>
+        <div class="step-progress" id="step-progress"></div>
+      </div>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="player-controls">
+      <div class="ctrl-group">
+        <button id="btn-prev-day" class="ctrl-btn" type="button">⏮ 이전 날</button>
+        <button id="btn-prev-spot" class="ctrl-btn" type="button">◀ 이전 포인트</button>
+        <button id="btn-play" class="ctrl-btn primary" type="button">▶ 자동 재생</button>
+        <button id="btn-next-spot" class="ctrl-btn" type="button">다음 포인트 ▶</button>
+        <button id="btn-next-day" class="ctrl-btn" type="button">다음 날 ⏭</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btn-photo-cycle" class="ctrl-btn active-toggle" type="button">🎞️ 사진 자동 전환 ON</button>
+      </div>
+    </div>
+
+    <!-- Voice Narration Control Bar -->
+    <div class="voice-bar" aria-label="음성 나레이션 제어">
+      <div class="voice-bar-row">
+        <button id="btn-voice-toggle" class="voice-toggle-btn" type="button">🔇 음성 나레이션 OFF</button>
+        <button id="btn-voice-test" class="voice-test-btn" type="button">🎙️ 음성 테스트</button>
+
+        <select id="voice-select" class="voice-select" aria-label="한국어 목소리 선택">
+          <option value="">기본 한국어 음성 (ko-KR)</option>
+        </select>
+
+        <div class="rate-group" id="rate-group" aria-label="말하기 속도">
+          <button class="rate-btn" data-rate="0.9" type="button">0.9x</button>
+          <button class="rate-btn active" data-rate="1.0" type="button">1.0x</button>
+          <button class="rate-btn" data-rate="1.15" type="button">1.15x</button>
+          <button class="rate-btn" data-rate="1.3" type="button">1.3x</button>
+        </div>
+      </div>
+      <div id="voice-status" class="voice-status-badge">
+        🔇 음성 꺼짐 — [음성 나레이션 ON] 또는 [🎙️ 음성 테스트]를 눌러 한국어 안내를 켜 보세요.
+      </div>
+    </div>
+
+    <!-- Per-Spot Multi-Photo Gallery Strip (5~8 Photos per Spot) -->
+    <div class="spot-gallery-wrap">
+      <div class="gallery-header">
+        <div class="gallery-title">
+          <span>🖼️ 이 포인트의 다양한 현장 사진</span>
+          <span class="gallery-count-pill" id="gallery-count-pill">불러오는 중...</span>
+        </div>
+        <button id="btn-open-gallery-lb" class="mini-btn" type="button">🔍 전체 사진 크게 보기</button>
+      </div>
+      <div class="spot-gallery-strip" id="spot-gallery-strip"></div>
+    </div>
+  </section>
+
+  <!-- Detailed Daily Timeline -->
+  <section class="timeline-section" aria-label="일차별 세부 동선">
+    <div class="day-banner">
+      <div class="day-banner-top">
+        <span class="day-badge" id="banner-day">DAY 1 · 1.30 (토)</span>
+        <span class="tl-transport" id="banner-city">마드리드</span>
+      </div>
+      <h2 id="banner-title">인천 출발 및 마드리드 도착</h2>
+      <p id="banner-desc">장시간 비행 후 피로를 고려해 첫날 렌트는 생략합니다.</p>
+    </div>
+
+    <div class="timeline-list" id="timeline-list"></div>
+  </section>
+</div>
+
+<!-- Multi-Photo Lightbox Modal -->
+<div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="modal-box lightbox-box">
+    <div class="modal-header">
+      <h3 id="lightbox-title">현장 사진</h3>
+      <button class="modal-close" id="btn-close-lightbox" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="lightbox-stage">
+      <button class="lb-arrow prev" id="lb-prev" type="button" aria-label="이전 사진">‹</button>
+      <img id="lightbox-img" alt="확대 사진" referrerpolicy="no-referrer">
+      <button class="lb-arrow next" id="lb-next" type="button" aria-label="다음 사진">›</button>
+    </div>
+    <div class="lightbox-caption">
+      <span id="lightbox-caption-text"></span>
+      <span id="lightbox-index-badge" style="color:var(--accent); font-weight:800;">1 / 6</span>
+    </div>
+    <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+  </div>
+</div>
+
+<!-- Family Wishlist Modal -->
+<div class="modal-backdrop" id="wishlist-modal" role="dialog" aria-modal="true" aria-label="가족 기대 포인트">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>❤️ 우리가 고른 기대 포인트</h3>
+      <button class="modal-close" id="btn-close-wishlist" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-content" id="wishlist-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. COMPLETE 24-DAY ITINERARY DATA WITH MULTI-PHOTO QUERIES
+     ========================================================= */
+  const TRIP_DATA = [
+    {
+      day: 1, date: '1.30 (토)', country: 'spain', city: '마드리드',
+      cityFallback: 'Madrid Spain architecture plaza',
+      gradient: 'linear-gradient(135deg, #1e3a8a, #0f172a)',
+      title: '인천 출발 및 마드리드 도착',
+      desc: '장시간 비행 후 피로를 고려해 첫날 렌트는 생략합니다.',
+      spots: [
+        { time: '12:10', name: '인천 공항 출발', cat: '교통', transport: '✈️ 대한항공 KE913', highlight: false, wiki: 'Incheon_International_Airport', q: 'Incheon International Airport terminal', fb: 'Korean Air aircraft Boeing', desc: '대한항공 직항편으로 24일 유럽 가족 여행을 시작합니다.', narration: '드디어 기다리던 4인 가족의 24일 유럽 대장정이 시작됩니다! 인천공항에서 대한항공 KE913편을 타고 스페인 마드리드로 설레는 비행을 떠납니다.' },
+        { time: '19:25', name: '마드리드 공항 도착', cat: '교통', transport: '🛬 입국 수속 및 짐 찾기', highlight: false, wiki: 'Adolfo_Suárez_Madrid–Barajas_Airport', q: 'Madrid Barajas Airport Terminal 4', fb: 'Madrid Spain airport', desc: '입국 수속과 수하물을 찾고 스페인에 첫발을 내딛습니다.', narration: '긴 비행을 마치고 마드리드 바라하스 공항에 무사히 도착했습니다. 입국 수속을 마치고 짐을 찾으며 유럽의 첫 공기를 마십니다.' },
+        { time: '21:00', name: 'Petit Palace Plaza Mayor 체크인', cat: '숙소', transport: '🚕 공항 정액제 택시 €30', highlight: false, wiki: 'Plaza_Mayor,_Madrid', q: 'Plaza Mayor Madrid night', fb: 'Madrid historic center street', desc: '공항 정액제 택시로 마요르 광장 인근 숙소까지 편하게 이동합니다.', narration: '첫날은 무리하지 않고 공항 정액제 택시로 마요르 광장 바로 옆 숙소까지 편하게 이동해 내일 세고비아 투어를 위해 푹 쉽니다.' }
+      ]
+    },
+    {
+      day: 2, date: '1.31 (일)', country: 'spain', city: '세고비아 & 마드리드',
+      cityFallback: 'Segovia Spain old town',
+      gradient: 'linear-gradient(135deg, #7c2d12, #1e293b)',
+      title: '세고비아 반나절 투어 및 프라도 미술관',
+      desc: '오전에 버스로 세고비아를 다녀와 코치니요 아사도를 먹고, 오후에 프라도 미술관을 관람합니다.',
+      spots: [
+        { time: '08:30', name: '몽클로아 버스 터미널', cat: '교통', transport: '🚌 세고비아행 직행버스 1시간 15분', highlight: false, wiki: 'Moncloa_(Madrid_Metro)', q: 'Faro de Moncloa Madrid', fb: 'Madrid Gran Via street', desc: '몽클로아 터미널에서 세고비아행 직행버스에 탑승합니다.', narration: '상쾌한 스페인의 첫 아침! 몽클로아 터미널에서 직행버스를 타고 창밖 풍경을 보며 중세 도시 세고비아로 달립니다.' },
+        { time: '10:00', name: '세고비아 로마 수도교', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Aqueduct_of_Segovia', q: 'Aqueduct of Segovia arches', fb: 'Acueducto de Segovia', desc: '2천년 역사의 거대한 로마 수도교 감상', narration: '시멘트 없이 돌만 쌓아 올린 2천년 역사의 거대한 로마 수도교! 온 가족이 입을 떡 벌릴 압도적인 스케일 앞에서 첫 가족 인증샷을 남깁니다.' },
+        { time: '11:00', name: '세고비아 알카사르', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Alcázar_of_Segovia', q: 'Alcazar de Segovia castle', fb: 'Segovia Alcazar interior', desc: '백설공주 성의 모티브가 된 동화 같은 성', narration: '디즈니 백설공주 성의 모티브가 된 동화 같은 알카사르! 절벽 위 뾰족한 첨탑과 중세 기사 갑옷 전시를 함께 구경합니다.' },
+        { time: '13:00', name: 'Mesón de Cándido 새끼돼지 구이', cat: '식당', transport: '🚶 도보', highlight: true, wiki: 'Cochinillo_asado', q: 'Cochinillo asado Segovia', fb: 'Meson de Candido Segovia', desc: '수도교 바로 앞 100년 전통 코치니요 아사도 점심', narration: '수도교 바로 앞 100년 전통 맛집에서 접시로 자를 만큼 부드러운 세고비아 명물 새끼돼지 구이, 코치니요 아사도로 점심 만찬을 즐깁니다.' },
+        { time: '16:00', name: '프라도 미술관', cat: '명소', transport: '🚌 마드리드 복귀 후 이동', highlight: true, wiki: 'Museo_del_Prado', q: 'Museo del Prado Madrid', fb: 'Prado Museum Madrid facade', desc: '고야, 벨라스케스의 명작 관람', narration: '버스로 마드리드에 돌아와 세계 3대 미술관 프라도로 향합니다. 벨라스케스의 시녀들과 고야의 걸작을 가족과 깊이 있게 감상합니다.' },
+        { time: '18:30', name: '레티로 공원 산책', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Buen_Retiro_Park', q: 'Parque del Retiro Madrid Palacio Cristal', fb: 'Retiro Park Madrid lake', desc: '미술관 관람 후 공원에서 여유로운 휴식', narration: '미술관 관람의 여운을 안고 마드리드 시민들의 쉼터 레티로 공원을 거닐며 저녁 노을을 만끽합니다.' }
+      ]
+    },
+    {
+      day: 3, date: '2.1 (월)', country: 'spain', city: '마드리드 · 톨레도 · 세비야',
+      cityFallback: 'Toledo Spain historic city',
+      gradient: 'linear-gradient(135deg, #92400e, #1e293b)',
+      title: '레이나 소피아 미술관과 톨레도 여정',
+      desc: '게르니카 관람 후 아토차역에서 렌터카를 픽업해 톨레도를 거쳐 세비야로 향합니다.',
+      spots: [
+        { time: '10:00', name: '레이나 소피아 국립미술관 (게르니카)', cat: '명소', transport: '🚶 오전 10시 오픈런', highlight: true, wiki: 'Museo_Nacional_Centro_de_Arte_Reina_Sofía', q: 'Museo Reina Sofia Madrid', fb: 'Reina Sofia Madrid building', desc: '2층 피카소 <게르니카> 집중 관람', narration: '오전 10시 오픈런 입장! 2층 전시실에서 교과서로만 보던 피카소의 대작 게르니카 앞에 서서 강렬한 울림을 느낍니다.' },
+        { time: '11:30', name: '아토차 역 Hertz 렌터카 픽업', cat: '교통', transport: '🚗 안달루시아 로드트립 시작', highlight: false, wiki: 'Madrid_Atocha_railway_station', q: 'Madrid Atocha station tropical garden', fb: 'Estacion de Atocha Madrid', desc: '미술관 바로 옆 아토차 역에서 렌터카 픽업', narration: '우리 가족의 발이 되어줄 렌터카를 아토차 역에서 픽업합니다. 이제 자유로운 스페인 남부 안달루시아 로드트립이 시작됩니다!' },
+        { time: '12:30', name: '톨레도 파노라마 전망대 (Mirador del Valle)', cat: '명소', transport: '🚗 차량 이동', highlight: true, wiki: 'Toledo,_Spain', q: 'Toledo Spain panorama Mirador del Valle', fb: 'Toledo Spain view Alcazar', desc: '미라도르 델 발레에서 톨레도 구시가지 전경 조망', narration: '미라도르 델 발레 전망대에 차를 세우면 강으로 둘러싸인 중세 도시 톨레도 전경이 한 폭의 그림처럼 눈앞에 펼쳐집니다.' },
+        { time: '14:30', name: '톨레도 대성당 및 구시가지', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Toledo_Cathedral', q: 'Toledo Cathedral Spain', fb: 'Toledo Spain old town streets', desc: '스페인 수석 성당 관람 및 중세 골목 탐방', narration: '스페인 가톨릭의 중심 톨레도 대성당의 화려한 내부를 보고 미로 같은 중세 돌길을 가족과 함께 탐방합니다.' },
+        { time: '16:00', name: '세비야 장거리 드라이브', cat: '교통', transport: '🚗 약 4시간 드라이브', highlight: false, wiki: 'Andalusia', q: 'Andalusia olive groves landscape', fb: 'Andalusia Spain countryside road', desc: '안달루시아 고속도로를 따라 세비야로 이동', narration: '좋아하는 음악을 틀고 간식을 나눠 먹으며 남부 안달루시아의 심장 세비야를 향해 약 4시간 동안 신나게 달립니다.' },
+        { time: '20:00', name: 'Toc Hostel Sevilla 체크인 (5박)', cat: '숙소', transport: '🚗 세비야 5박 시작', highlight: false, wiki: 'Seville', q: 'Seville Spain night street', fb: 'Sevilla Spain architecture', desc: '세비야 숙소 체크인 및 휴식', narration: '세비야 도착! 앞으로 5박 동안 우리 가족의 아늑한 베이스캠프가 되어줄 숙소에 짐을 풀고 푹 쉽니다.' }
+      ]
+    },
+    {
+      day: 4, date: '2.2 (화)', country: 'spain', city: '세비야 1일차',
+      cityFallback: 'Seville Spain architecture',
+      gradient: 'linear-gradient(135deg, #b45309, #1e293b)',
+      title: '대성당과 주요 랜드마크',
+      desc: '세비야 대성당부터 트리아나 시장, 미술관까지 핵심 거리를 산책합니다.',
+      spots: [
+        { time: '09:00', name: '세비야 대성당', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Seville_Cathedral', q: 'Seville Cathedral Giralda', fb: 'Catedral de Sevilla interior', desc: '세계 3대 성당과 히랄다 탑', narration: '세계 3대 성당 중 하나인 세비야 대성당! 콜럼버스의 묘를 둘러보고 히랄다 탑 경사로를 올라 세비야 시내를 내려다봅니다.' },
+        { time: '10:00', name: 'Avenida de la Constitución & Plaza del Cabildo', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Avenida_de_la_Constitución,_Seville', q: 'Plaza del Cabildo Sevilla', fb: 'Avenida de la Constitucion Sevilla', desc: '세비야 중심 거리와 아름다운 반원형 아치 광장', narration: '트램이 지나는 중심 거리를 걷다 아치 안으로 들어가면 숨겨진 보석 같은 반원형 광장 카빌도가 나타납니다.' },
+        { time: '11:00', name: '마에스트란사 투우장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Plaza_de_toros_de_la_Real_Maestranza_de_Caballería_de_Sevilla', q: 'Plaza de toros de la Maestranza Sevilla', fb: 'Maestranza Seville bullring', desc: '스페인에서 가장 오래된 투우장', narration: '하얀 벽과 노란 테두리가 인상적인 스페인에서 가장 오래된 마에스트란사 투우장을 둘러봅니다.' },
+        { time: '13:00', name: '이사벨 2세 다리 & 트리아나 시장', cat: '식당', transport: '🚶 도보', highlight: false, wiki: 'Puente_de_Isabel_II', q: 'Puente de Triana Sevilla', fb: 'Mercado de Triana Sevilla', desc: '철교를 건너 신선한 타파스와 로컬 시장 점심', narration: '멋진 철교를 건너 트리아나 시장으로! 신선한 하몽과 감바스 등 스페인 로컬 타파스를 온 가족이 나눠 먹습니다.' },
+        { time: '15:00', name: '세비야 미술관', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Museum_of_Fine_Arts_of_Seville', q: 'Museo de Bellas Artes de Sevilla', fb: 'Museum of Fine Arts Seville courtyard', desc: '스페인 바로크 미술의 보고', narration: '옛 수도원을 개조한 우아한 공간에서 무리요 등 스페인 바로크 거장들의 명화를 감상합니다.' },
+        { time: '16:30', name: 'Calle Sierpes & 시청 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Plaza_de_San_Francisco,_Seville', q: 'Plaza de San Francisco Sevilla', fb: 'Calle Sierpes Sevilla', desc: '세비야 대표 쇼핑 거리와 시청사 광장', narration: '활기찬 시에르페스 거리를 지나 아름다운 르네상스 건축이 돋보이는 시청사 광장을 거닙니다.' },
+        { time: '18:30', name: '살바도르 성당', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Church_of_El_Salvador,_Seville', q: 'Iglesia del Salvador Sevilla', fb: 'Plaza del Salvador Sevilla', desc: '화려한 바로크 양식의 살바도르 성당', narration: '붉은 외벽과 황금 제단이 압도적인 살바도르 성당과 활기찬 광장 분위기로 세비야 첫날을 마무리합니다.' }
+      ]
+    },
+    {
+      day: 5, date: '2.3 (수)', country: 'spain', city: '세비야 2일차',
+      cityFallback: 'Seville Spain palace courtyard',
+      gradient: 'linear-gradient(135deg, #9a3412, #1e293b)',
+      title: '세비야 귀족 궁전과 파라솔',
+      desc: '귀족 저택들과 메트로폴 파라솔, 산타크루즈 골목을 탐방합니다.',
+      spots: [
+        { time: '09:30', name: 'Convento San Leandro', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Convento_de_San_Leandro,_Seville', q: 'Convento de San Leandro Sevilla', fb: 'Seville old town convent', desc: '수녀님들의 전통 디저트로 유명한 수녀원', narration: '수녀님들이 직접 만드는 세비야 전통 디저트 예마스를 맛보며 달콤하게 하루를 시작합니다.' },
+        { time: '10:30', name: 'Casa de Pilatos', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Casa_de_Pilatos', q: 'Casa de Pilatos Sevilla', fb: 'Casa de Pilatos courtyard tiles', desc: '무데하르 양식의 아름다운 귀족 저택', narration: '화려한 아줄레주 타일과 고요한 중정이 매력적인 필라토스의 집을 천천히 거닙니다.' },
+        { time: '12:00', name: 'Palacio de las Dueñas', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Palacio_de_las_Dueñas', q: 'Palacio de las Duenas Sevilla', fb: 'Palacio de las Duenas garden', desc: '알바 공작 가문의 화려한 궁전과 정원', narration: '오렌지 나무와 꽃들이 어우러진 알바 공작 가문의 두에냐스 궁전 정원에서 여유를 만끽합니다.' },
+        { time: '13:30', name: '레브리하 백작부인 궁전', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Palacio_de_la_Condesa_de_Lebrija', q: 'Palacio de la Condesa de Lebrija Sevilla', fb: 'Seville palace mosaic', desc: '로마 모자이크 바닥이 멋진 저택', narration: '고대 로마 시대의 정교한 모자이크가 바닥을 가득 채운 레브리하 백작부인 저택을 감상합니다.' },
+        { time: '15:00', name: '메트로폴 파라솔 (Setas de Sevilla)', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Metropol_Parasol', q: 'Metropol Parasol Setas de Sevilla', fb: 'Setas de Sevilla sunset view', desc: '세계 최대 목조 건축물 전망', narration: '거대한 버섯 모양의 세계 최대 목조 건축물! 곡선 산책로 위에 올라 세비야 구시가지를 360도로 조망합니다.' },
+        { time: '17:30', name: '산타크루즈 지구 & 도냐 엘비라 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Santa_Cruz,_Seville', q: 'Barrio de Santa Cruz Sevilla', fb: 'Plaza de Dona Elvira Sevilla', desc: '오렌지 나무와 옛 유대인 골목의 낭만', narration: '노란 가로등이 켜지는 저녁, 오렌지 향기 가득한 산타크루즈 옛 유대인 골목을 낭만적으로 산책합니다.' }
+      ]
+    },
+    {
+      day: 6, date: '2.4 (목)', country: 'spain', city: '세비야 3일차',
+      cityFallback: 'Seville Spain Plaza de Espana',
+      gradient: 'linear-gradient(135deg, #c2410c, #0f172a)',
+      title: '알카사르와 스페인 광장, 플라멩코',
+      desc: '알카사르 왕궁과 스페인 광장을 둘러보고 밤에는 정통 플라멩코를 감상합니다.',
+      spots: [
+        { time: '09:30', name: '세비야 알카사르 왕궁과 정원', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Alcázar_of_Seville', q: 'Real Alcazar de Sevilla courtyard', fb: 'Alcazar of Seville gardens', desc: '화려한 왕궁과 아름다운 정원 산책', narration: '이슬람과 기독교 건축이 어우러진 환상적인 왕궁! 섬세한 아치 조각과 공작새가 노니는 정원은 세비야 최고의 하이라이트입니다.' },
+        { time: '12:00', name: '세비야 대학교', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'University_of_Seville', q: 'Universidad de Sevilla Real Fabrica de Tabacos', fb: 'University of Seville building', desc: '과거 왕립 담배 공장이었던 웅장한 캠퍼스', narration: '오페라 카르멘의 무대이자 옛 왕립 담배 공장이었던 웅장한 세비야 대학교 캠퍼스를 지나갑니다.' },
+        { time: '13:00', name: '스페인 광장', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Plaza_de_España,_Seville', q: 'Plaza de Espana Sevilla canal', fb: 'Plaza de Espana Seville tiles', desc: '아름다운 반원형 건축물과 타일 수로', narration: '거대한 반원형 건축물과 맑은 수로, 스페인 각 도시를 그린 타일 벤치! 여기서 우리 4인 가족 베스트 단체샷을 남깁니다.' },
+        { time: '14:30', name: '마리아 루이사 공원 & 아메리카 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Parque_de_María_Luisa', q: 'Parque de Maria Luisa Sevilla', fb: 'Plaza de America Sevilla', desc: '푸른 공원 속 산책과 휴식', narration: '울창한 나무 그늘이 시원한 마리아 루이사 공원을 걷고 비둘기가 반기는 아메리카 광장에서 잠시 쉬어갑니다.' },
+        { time: '16:30', name: '산텔모궁 & 황금의 탑', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Torre_del_Oro', q: 'Torre del Oro Sevilla Guadalquivir', fb: 'Palacio de San Telmo Sevilla', desc: '과달키비르 강변 13세기 감시탑과 노을', narration: '화려한 산텔모궁을 지나 과달키비르 강변의 13세기 감시탑 황금의 탑에서 붉게 물드는 강변 노을을 감상합니다.' },
+        { time: '18:30', name: '트리아나 플라멩코 쇼 (Pura Esencia)', cat: '명소', transport: '🚶 트리아나 지역', highlight: false, wiki: 'Flamenco', q: 'Flamenco dance Seville Spain', fb: 'Triana Sevilla night river', desc: '트리아나 지역 정통 플라멩코 공연 관람', narration: '플라멩코의 본고장 트리아나에서 만나는 열정적인 기타 선율과 발구름! 온 가족이 숨죽이고 빠져드는 감동의 밤입니다.' }
+      ]
+    },
+    {
+      day: 7, date: '2.5 (금)', country: 'spain', city: '백색마을 & 론다',
+      cityFallback: 'Ronda Andalusia Spain',
+      gradient: 'linear-gradient(135deg, #0369a1, #1e293b)',
+      title: '안달루시아 로드트립: 백색마을 & 론다 당일치기',
+      desc: '렌터카로 하얀 마을들과 협곡 도시 론다를 다녀옵니다.',
+      spots: [
+        { time: '08:30', name: '렌터카 로드트립 출발', cat: '교통', transport: '🚗 안달루시아 산악 드라이브 출발', highlight: false, wiki: 'White_Towns_of_Andalusia', q: 'Pueblos Blancos Andalusia Spain', fb: 'Andalusia mountains road Spain', desc: '렌터카를 타고 백색마을 루트로 출발합니다.', narration: '오늘의 하이라이트는 안달루시아 백색마을 로드트립! 렌터카에 올라 올리브 밭이 끝없이 펼쳐진 남부 도로를 달립니다.' },
+        { time: '10:15', name: '사하라 데 라 시에라', cat: '명소', transport: '🚗 차량 이동', highlight: false, wiki: 'Zahara_de_la_Sierra', q: 'Zahara de la Sierra lake', fb: 'Zahara de la Sierra white village', desc: '에메랄드빛 호수를 품은 언덕 위 백색마을', narration: '언덕 위 성채 아래 하얀 집들이 옹기종기 모여 있고, 발아래 에메랄드빛 호수가 반짝이는 그림 같은 마을입니다.' },
+        { time: '12:15', name: '세테닐 데 라스 보데가스 암석마을', cat: '식당', transport: '🚗 차량 이동', highlight: false, wiki: 'Setenil_de_las_Bodegas', q: 'Setenil de las Bodegas rock houses', fb: 'Setenil de las Bodegas street', desc: '거대한 암석 절벽 아래 지어진 기암괴석 마을 & 점심', narration: '머리 위로 거대한 바위가 지붕처럼 덮고 있는 신기한 마을! 바위 그늘 아래 야외 테이블에서 특별한 점심을 먹습니다.' },
+        { time: '14:30', name: '론다 누에보 다리 & 구시가지', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Puente_Nuevo', q: 'Puente Nuevo Ronda gorge', fb: 'Ronda Spain cliff bridge', desc: '120m 깊이 타호 협곡을 잇는 압도적 장관', narration: '깎아지른 120미터 절벽 사이를 잇는 압도적인 누에보 다리! 아래 전망대까지 내려가 올려다보면 말문이 막히는 절경이 펼쳐집니다.' },
+        { time: '19:30', name: '세비야 복귀', cat: '숙소', transport: '🚗 드라이브 마무리 및 휴식', highlight: false, wiki: 'Seville', q: 'Seville Spain sunset', fb: 'Sevilla Guadalquivir night', desc: '론다 일정을 마치고 세비야로 돌아와 휴식합니다.', narration: '멋진 풍경을 카메라에 가득 담고 세비야 숙소로 안전하게 복귀! 세비야에서의 마지막 밤을 보냅니다.' }
+      ]
+    },
+    {
+      day: 8, date: '2.6 (토)', country: 'spain', city: '안테케라 & 그라나다',
+      cityFallback: 'Granada Spain architecture',
+      gradient: 'linear-gradient(135deg, #475569, #0f172a)',
+      title: '안테케라를 거쳐 그라나다 입성',
+      desc: '기암괴석 자연보호구역을 탐방하고 그라나다 3박을 시작합니다.',
+      spots: [
+        { time: '09:00', name: '세비야 출발', cat: '교통', transport: '🚗 그라나다 방면 드라이브', highlight: false, wiki: 'Andalusia', q: 'Andalusia highway landscape', fb: 'Antequera Spain view', desc: '세비야와 작별하고 안테케라로 이동합니다.', narration: '정들었던 세비야 숙소를 체크아웃하고, 신비로운 자연과 알람브라가 기다리는 그라나다 방면으로 출발합니다.' },
+        { time: '11:30', name: '안테케라 엘 토르칼 자연보호구역', cat: '명소', transport: '🚗/🚶 자연보호구역 탐방', highlight: false, wiki: 'Torcal_de_Antequera', q: 'Torcal de Antequera karst rocks', fb: 'El Torcal de Antequera Spain', desc: '신비로운 카르스트 석회암 지형 자연보호구역 탐방', narration: '마치 외계 행성에 온 듯 수억 년 침식으로 빚어진 석회암 기암괴석 숲! 아이들과 신기한 바위 모양을 찾으며 트레킹합니다.' },
+        { time: '16:00', name: '그라나다 Bibo Suites Plaza Nueva 체크인 (3박)', cat: '숙소', transport: '🚗 그라나다 3박 시작', highlight: false, wiki: 'Granada', q: 'Plaza Nueva Granada Spain', fb: 'Granada Spain evening street', desc: '그라나다 시내 도착 및 체크인', narration: '알람브라 궁전 바로 아래 누에바 광장에 위치한 그라나다 숙소에 체크인! 내일 알람브라 투어를 위해 여유롭게 저녁을 보냅니다.' }
+      ]
+    },
+    {
+      day: 9, date: '2.7 (일)', country: 'spain', city: '그라나다',
+      cityFallback: 'Alhambra Granada Spain',
+      gradient: 'linear-gradient(135deg, #991b1b, #1e293b)',
+      title: '알람브라 궁전과 그라나다 시내',
+      desc: '이슬람 건축의 백미 알람브라 궁전을 관람하고 니콜라스 전망대 일몰과 동굴 플라멩코를 즐깁니다.',
+      spots: [
+        { time: '09:30', name: '헤네랄리페 정원', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Generalife', q: 'Generalife Alhambra gardens', fb: 'Generalife Granada fountain', desc: '알람브라 여름 별궁과 분수 정원', narration: '사이프러스 나무와 시원한 물소리가 어우러진 술탄의 여름 별궁 헤네랄리페 정원에서 알람브라 투어를 시작합니다.' },
+        { time: '11:00', name: '알람브라 나사르 궁전', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Alhambra', q: 'Nasrid Palaces Alhambra Granada', fb: 'Court of the Lions Alhambra', desc: '이슬람 건축 예술의 정점', narration: '레이스처럼 섬세한 석고 조각과 사자의 중정! 시간 예약제로 입장하는 나사르 궁전에서 천년 전 이슬람 왕국의 영광을 마주합니다.' },
+        { time: '12:30', name: '찰스 5세 궁전 & 알카사바', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Palace_of_Charles_V', q: 'Palace of Charles V Alhambra', fb: 'Alcazaba Alhambra Granada', desc: '르네상스 원형 궁전과 가장 오래된 요새', narration: '웅장한 원형 중정의 찰스 5세 궁전과 가장 오래된 요새 알카사바 성벽에서 그라나다 시내를 내려다봅니다.' },
+        { time: '14:30', name: '알카이세리아 시장 & 그라나다 대성당', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Granada_Cathedral', q: 'Granada Cathedral Spain', fb: 'Alcaiceria Granada market', desc: '옛 실크 시장 골목과 웅장한 르네상스 대성당', narration: '이국적인 옛 실크 시장 골목 알카이세리아를 구경하고, 하얗고 웅장한 그라나다 대성당을 둘러봅니다.' },
+        { time: '18:30', name: '산 니콜라스 전망대 일몰', cat: '명소', transport: '🚶 알바이신 언덕', highlight: true, wiki: 'Albaicín', q: 'Mirador de San Nicolas Alhambra sunset', fb: 'Alhambra Sierra Nevada Granada', desc: '붉게 물드는 알람브라 궁전과 시에라 네바다 설산', narration: '시에라 네바다 설산을 배경으로 붉게 물드는 알람브라 궁전! 기타 연주 소리와 함께 평생 잊지 못할 황금빛 노을을 감상합니다.' },
+        { time: '20:00', name: '사크로몬테 동굴 플라멩코', cat: '명소', transport: '🚕 택시 이동', highlight: false, wiki: 'Sacromonte', q: 'Sacromonte Granada caves', fb: 'Albaicin Granada night', desc: '집시들의 열정적인 동굴 공연', narration: '하얀 동굴 속에서 바로 코앞에서 펼쳐지는 집시들의 뜨거운 플라멩코 공연으로 그라나다의 밤을 장식합니다.' }
+      ]
+    },
+    {
+      day: 10, date: '2.8 (월)', country: 'spain', city: '프리힐리아나 & 네르하',
+      cityFallback: 'Costa del Sol Andalusia Spain',
+      gradient: 'linear-gradient(135deg, #0284c7, #0f172a)',
+      title: '백색마을과 지중해 해변 당일치기',
+      desc: '스페인에서 가장 아름다운 백색마을과 지중해 전망대를 다녀옵니다.',
+      spots: [
+        { time: '11:00', name: '프리힐리아나 백색마을', cat: '명소', transport: '🚗 렌터카 이동', highlight: false, wiki: 'Frigiliana', q: 'Frigiliana white village street', fb: 'Frigiliana Andalusia Spain', desc: '아기자기한 하얀 골목과 꽃화분 산책', narration: '눈부시게 하얀 벽과 파란 대문, 알록달록한 화분들! 골목 모퉁이를 돌 때마다 엽서 같은 풍경이 반겨주는 프리힐리아나를 걷습니다.' },
+        { time: '13:00', name: '네르하 유럽의 발코니 지중해 전망', cat: '명소', transport: '🚗 차량 이동', highlight: false, wiki: 'Nerja', q: 'Balcon de Europa Nerja', fb: 'Nerja beach Mediterranean Spain', desc: '지중해가 한눈에 펼쳐지는 해변 전망대 & 점심', narration: '절벽 끝 전망대 유럽의 발코니에서 에메랄드빛 지중해를 바라보며 바다 내음 가득한 점심을 즐깁니다.' },
+        { time: '17:30', name: '그라나다 복귀 및 짐 정리', cat: '숙소', transport: '🚗 짐 정리 및 휴식', highlight: false, wiki: 'Granada', q: 'Granada Spain night view', fb: 'Granada Albaicin street', desc: '다음 날 새벽 공항 이동을 위한 짐 정리 및 휴식', narration: '안달루시아 마지막 드라이브를 마치고 그라나다로 복귀! 내일 새벽 바르셀로나 이동을 위해 일찍 짐을 챙기고 휴식합니다.' }
+      ]
+    },
+    {
+      day: 11, date: '2.9 (화)', country: 'spain', city: '바르셀로나 고딕 지구',
+      cityFallback: 'Barcelona Gothic Quarter Spain',
+      gradient: 'linear-gradient(135deg, #1d4ed8, #0f172a)',
+      title: '바르셀로나 입성과 고딕 지구 투어',
+      desc: '말라가 공항에서 렌터카를 반납하고 비행기로 바르셀로나에 입성합니다.',
+      spots: [
+        { time: '06:30', name: '말라가 공항 렌터카 반납 & 바르셀로나 비행', cat: '교통', transport: '🚗/✈️ 06:30 반납 → 10:00 BCN 도착', highlight: false, wiki: 'Málaga_Airport', q: 'Malaga Airport Spain', fb: 'Barcelona El Prat Airport', desc: '말라가 공항에서 렌터카 반납 후 바르셀로나행 탑승', narration: '안달루시아 곳곳을 안전하게 달려준 렌터카를 말라가 공항에서 반납하고, 오전 비행기로 바르셀로나로 날아갑니다!' },
+        { time: '11:30', name: 'H10 Universitat 체크인', cat: '숙소', transport: '🚌 에어로버스 시내 이동', highlight: false, wiki: 'Plaça_de_Catalunya', q: 'Placa de Catalunya Barcelona', fb: 'Barcelona Eixample street', desc: '에어로버스로 시내 이동 후 숙소 체크인', narration: '바르셀로나 공항에서 에어로버스를 타고 카탈루냐 광장 인근 숙소에 체크인! 잠시 휴식 후 오후 투어를 나섭니다.' },
+        { time: '16:00', name: '카탈루냐 광장 & 카탈루냐 음악당', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Palau_de_la_Música_Catalana', q: 'Palau de la Musica Catalana', fb: 'Palau de la Musica Catalana interior', desc: '화려한 모더니즘 건축 외관과 스테인드글라스', narration: '유네스코 세계유산 카탈루냐 음악당의 눈부신 모자이크와 조각 장식을 감상하며 바르셀로나 도보 투어를 시작합니다.' },
+        { time: '16:45', name: '피카소 미술관', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Museu_Picasso', q: 'Museu Picasso Barcelona courtyard', fb: 'El Born Barcelona street', desc: '천재 화가 피카소의 초기작 감상', narration: '피카소가 청년 시절을 보낸 바르셀로나에서 그의 초기 작품과 천재적인 화풍의 변화를 가까이에서 만나봅니다.' },
+        { time: '18:30', name: '바르셀로나 대성당 & 고딕 지구', cat: '명소', transport: '🚶 고딕 지구 도보', highlight: false, wiki: 'Barcelona_Cathedral', q: 'Barcelona Cathedral Gothic Quarter', fb: 'Pont del Bisbe Barcelona', desc: '고딕 지구 중세 골목과 장엄한 성당들', narration: '중세 분위기가 고스란히 남아 있는 고딕 지구 골목을 걸으며 바르셀로나 대성당과 비스베 다리를 둘러봅니다.' },
+        { time: '19:45', name: '라 보케리아 시장 & 구엘 저택', cat: '식당', transport: '🚶 도보', highlight: false, wiki: 'La_Boqueria', q: 'Mercado de La Boqueria Barcelona', fb: 'Palau Guell Barcelona', desc: '활기찬 재래시장 먹거리와 가우디 초기 걸작', narration: '알록달록 생과일 주스와 먹거리가 넘치는 라 보케리아 시장에서 저녁을 즐기고, 가우디의 초기 걸작 구엘 저택 외관을 감상합니다.' }
+      ]
+    },
+    {
+      day: 12, date: '2.10 (수)', country: 'spain', city: '바르셀로나 가우디',
+      cityFallback: 'Antoni Gaudi Barcelona architecture',
+      gradient: 'linear-gradient(135deg, #0f766e, #1e293b)',
+      title: '가우디 건축 투어',
+      desc: '카사 바트요부터 사그라다 파밀리아, 구엘 공원 일몰까지 가우디의 걸작을 만납니다.',
+      spots: [
+        { time: '09:30', name: '카사 바트요', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Casa_Batlló', q: 'Casa Batllo Barcelona facade', fb: 'Casa Batllo interior roof', desc: '바닷속을 형상화한 유기적 곡선 건축', narration: '직선 하나 없는 곡선과 푸른 타일이 마치 깊은 바닷속에 들어온 듯한 신비로운 카사 바트요로 가우디 데이를 엽니다!' },
+        { time: '11:00', name: '카사 밀라', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Casa_Milà', q: 'Casa Mila La Pedrera Barcelona', fb: 'Casa Mila roof chimneys', desc: '채석장 같은 웅장한 곡선과 옥상 굴뚝', narration: '파도치는 돌벽과 투구 모양의 독특한 옥상 굴뚝이 인상적인 카사 밀라에서 가우디의 기발한 상상력에 감탄합니다.' },
+        { time: '13:30', name: '사그라다 파밀리아', cat: '명소', transport: '🚇 지하철 이동', highlight: true, wiki: 'Sagrada_Família', q: 'Sagrada Familia Barcelona interior', fb: 'Sagrada Familia facade towers', desc: '가우디 최후의 미완성 대작, 빛의 숲 성당', narration: '성당 안에 들어서는 순간 스테인드글라스를 통과한 무지개빛 햇살이 쏟아집니다! 우리 가족 모두 말없이 감동하는 최고의 순간입니다.' },
+        { time: '15:00', name: '가우디 거리 & 산 파우 병원', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Hospital_de_Sant_Pau', q: 'Hospital de Sant Pau Barcelona', fb: 'Recinte Modernista de Sant Pau', desc: '세상에서 가장 아름다운 모더니즘 병원 건축', narration: '사그라다 파밀리아를 등지고 예쁜 가우디 거리를 걸어가면 동화 속 궁전 같은 산 파우 병원이 나타납니다.' },
+        { time: '17:30', name: '구엘 공원 일몰', cat: '명소', transport: '🚌 버스 이동', highlight: true, wiki: 'Park_Güell', q: 'Park Guell Barcelona mosaic', fb: 'Park Guell Barcelona view', desc: '동화 같은 모자이크 테라스에서 바라보는 바르셀로나 일몰', narration: '알록달록 깨진 타일 모자이크 벤치에 앉아 바르셀로나 시내와 지중해 너머로 지는 황홀한 일몰을 감상합니다.' }
+      ]
+    },
+    {
+      day: 13, date: '2.11 (목)', country: 'spain', city: '바르셀로나 몬주익 & 해변',
+      cityFallback: 'Barcelona Montjuic beach Spain',
+      gradient: 'linear-gradient(135deg, #0369a1, #0f172a)',
+      title: '몬주익 언덕과 지중해 해변',
+      desc: '몬주익 언덕을 둘러보고 해상 케이블카를 타고 바르셀로네타 해변으로 내려옵니다.',
+      spots: [
+        { time: '10:00', name: '스페인 광장 & 몬주익 분수', cat: '명소', transport: '🚇 지하철 이동', highlight: true, wiki: "Plaça_d'Espanya,_Barcelona", q: 'Placa Espanya Barcelona Magic Fountain', fb: 'Font Magica de Montjuic', desc: '몬주익 언덕 시작점과 장엄한 풍경', narration: '스페인 마지막 완일 일정! 웅장한 베네치아 탑이 서 있는 스페인 광장과 몬주익 분수에서 하루를 시작합니다.' },
+        { time: '11:00', name: '스페인 마을 & 카탈루냐 미술관', cat: '명소', transport: '🚶 도보', highlight: false, wiki: "Museu_Nacional_d'Art_de_Catalunya", q: 'MNAC Barcelona Museu Nacional', fb: 'Poble Espanyol Barcelona', desc: '스페인 각지 건축 축소판과 파노라마 뷰', narration: '스페인 각 지역의 전통 건축을 모아둔 스페인 마을을 구경하고, 카탈루냐 미술관 앞에서 시원한 바르셀로나 전경을 감상합니다.' },
+        { time: '14:00', name: '호안 미로 미술관 & 몬주익 성', cat: '명소', transport: '🚶/🚌 이동', highlight: false, wiki: 'Montjuïc_Castle', q: 'Montjuic Castle Barcelona', fb: 'Fundacio Joan Miro Barcelona', desc: '호안 미로의 예술과 지중해가 보이는 성벽', narration: '유쾌한 색채의 호안 미로 작품을 만나고, 몬주익 성에 올라 끝없이 펼쳐진 푸른 지중해를 내려다봅니다.' },
+        { time: '17:00', name: '항구 해상 케이블카 (Port Cable Car)', cat: '교통', transport: '🚡 항구 상공을 가로질러 하차', highlight: false, wiki: 'Port_Vell_Aerial_Tramway', q: 'Teleferic del Port Barcelona', fb: 'Port Vell Barcelona aerial', desc: '바르셀로나 항구 위를 가로질러 해변으로 이동', narration: '아이들이 가장 신나할 해상 케이블카! 바르셀로나 항구와 요트들을 발아래로 두고 해변까지 짜릿하게 내려옵니다.' },
+        { time: '17:30', name: '바르셀로네타 해변 & 마레마그눔', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Barceloneta,_Barcelona', q: 'Barceloneta Beach Barcelona', fb: 'Port Vell Maremagnum Barcelona', desc: '지중해 바닷바람 산책과 항구 쇼핑몰', narration: '시원한 지중해 바닷바람을 맞으며 바르셀로네타 해변을 걷고 목조 다리를 건너 마레마그눔 항구를 구경합니다.' },
+        { time: '19:30', name: '콜럼버스 기념탑 & 람블라 거리', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'La_Rambla,_Barcelona', q: 'La Rambla Barcelona', fb: 'Columbus Monument Barcelona', desc: '활기찬 바르셀로나 중심가 저녁 산책', narration: '콜럼버스 기념탑을 지나 활기찬 람블라 거리에서 스페인 13일 여정을 마무리하는 맛있는 저녁 식사를 즐깁니다.' }
+      ]
+    },
+    {
+      day: 14, date: '2.12 (금)', country: 'italy', city: '이탈리아 로마 입성',
+      cityFallback: 'Rome Italy historic architecture',
+      gradient: 'linear-gradient(135deg, #15803d, #1e293b)',
+      title: '영원의 도시 로마 입성',
+      desc: '스페인을 마무리하고 비행기로 로마에 입성합니다. (로마 5박)',
+      spots: [
+        { time: '12:55', name: 'BCN → FCO 비행 (로마 도착)', cat: '교통', transport: '✈️ 12:55 출발 → 14:40 로마 도착', highlight: false, wiki: 'Leonardo_da_Vinci–Fiumicino_Airport', q: 'Rome Fiumicino Airport', fb: 'Rome skyline Italy', desc: '비행기로 지중해를 건너 로마에 도착합니다.', narration: '챕터 2, 이탈리아의 시작! 바르셀로나에서 1시간 45분 비행으로 영원의 도시 로마에 도착합니다.' },
+        { time: '16:00', name: '로마 테르미니역 & 더호텔헬로 (5박)', cat: '숙소', transport: '🚆 공항철도 / 🚶 도보', highlight: false, wiki: 'Roma_Termini_railway_station', q: 'Roma Termini station', fb: 'Rome Via Nazionale street', desc: '테르미니역 도착 및 로마 5박 숙소 체크인', narration: '앞으로 5박 동안 우리 가족의 베이스캠프가 되어줄 더호텔헬로에 체크인하고 짐을 풉니다.' },
+        { time: '17:00', name: '산타 마리아 마조레 대성전', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Basilica_di_Santa_Maria_Maggiore', q: 'Santa Maria Maggiore Rome', fb: 'Santa Maria Maggiore interior mosaic', desc: '로마 4대 성전의 장엄한 첫인상', narration: '숙소 근처에 위치한 로마 4대 성전 산타 마리아 마조레 대성전을 둘러보며 고대 로마의 장엄한 첫인상을 만납니다.' }
+      ]
+    },
+    {
+      day: 15, date: '2.13 (토)', country: 'italy', city: '고대 로마',
+      cityFallback: 'Ancient Rome ruins Italy',
+      gradient: 'linear-gradient(135deg, #a16207, #1e293b)',
+      title: '콜로세움과 광장들',
+      desc: '콜로세움부터 포로 로마노, 베네치아 광장까지 2천년 전 제국을 걷습니다.',
+      spots: [
+        { time: '09:30', name: '콜로세움', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Colosseum', q: 'Colosseum Rome exterior interior', fb: 'Colosseum Rome arena', desc: '고대 로마의 상징 거대 원형 경기장', narration: '드디어 눈앞에 우뚝 선 거대한 콜로세움! 검투사들의 함성이 들리는 듯한 2천년 전 원형 경기장의 위엄에 가족 모두 감탄합니다.' },
+        { time: '11:00', name: '콘스탄티누스 개선문', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Arch_of_Constantine', q: 'Arch of Constantine Rome', fb: 'Arco di Costantino Roma', desc: '웅장한 승리의 개선문', narration: '콜로세움 바로 옆에 서 있는 정교한 부조의 콘스탄티누스 개선문 앞에서 늠름하게 기념사진을 남깁니다.' },
+        { time: '12:00', name: '팔라티노 언덕', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Palatine_Hill', q: 'Palatine Hill Rome ruins', fb: 'Palatine Hill view Forum', desc: '로마 건국 신화와 황제 궁전 터', narration: '로마 건국 신화가 깃든 팔라티노 언덕에 올라 고대 황제들의 궁전 터와 탁 트인 로마 유적지를 내려다봅니다.' },
+        { time: '14:00', name: '포로 로마노', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Roman_Forum', q: 'Roman Forum Rome columns', fb: 'Foro Romano Roma ruins', desc: '고대 로마의 정치·경제 중심지', narration: '율리우스 카이사르가 걸었던 고대 로마의 중심 포로 로마노의 거대한 신전 기둥 사이를 가족과 나란히 걷습니다.' },
+        { time: '16:30', name: '캄피돌리오 광장 & 베네치아 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Piazza_Venezia', q: 'Piazza Venezia Rome Vittoriano', fb: 'Piazza del Campidoglio Rome', desc: '미켈란젤로가 설계한 광장과 웅장한 조국의 제단', narration: '미켈란젤로가 설계한 우아한 캄피돌리오 광장을 지나 새하얀 대리석 기념관 조국의 제단이 서 있는 베네치아 광장에 도착합니다.' }
+      ]
+    },
+    {
+      day: 16, date: '2.14 (일)', country: 'italy', city: '로마 낭만 투어',
+      cityFallback: 'Rome Italy piazzas fountains',
+      gradient: 'linear-gradient(135deg, #be123c, #1e293b)',
+      title: '트레비 분수와 보르게세 공원',
+      desc: '로마의 대표 광장들과 거리를 걷고 핀초 언덕에서 일몰을 봅니다.',
+      spots: [
+        { time: '09:30', name: '트레비 분수', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Trevi_Fountain', q: 'Trevi Fountain Rome', fb: 'Fontana di Trevi night', desc: '로마 재방문을 기원하는 동전 던지기', narration: '분수를 등지고 오른손으로 왼쪽 어깨 너머 동전을 퐁당! 우리 가족 다시 로마에 올 수 있기를 다 함께 소원합니다.' },
+        { time: '13:00', name: '스페인 계단 & 콘도티 거리', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Spanish_Steps', q: 'Spanish Steps Rome Piazza di Spagna', fb: 'Via Condotti Rome', desc: '영화 <로마의 휴일> 배경과 명품 거리', narration: '영화 로마의 휴일 속 스페인 계단에서 기념사진을 찍고 세련된 부티크가 늘어선 콘도티 거리를 산책합니다.' },
+        { time: '16:00', name: '포폴로 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Piazza_del_Popolo', q: 'Piazza del Popolo Rome', fb: 'Piazza del Popolo obelisk', desc: '쌍둥이 성당과 오벨리스크가 선 광장', narration: '이집트 오벨리스크와 쌍둥이 성당이 아름다운 대칭을 이루는 시원한 포폴로 광장에 도착합니다.' },
+        { time: '17:00', name: '핀초 언덕 일몰 & 보르게세 공원', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Villa_Borghese_gardens', q: 'Villa Borghese Rome gardens', fb: 'Pincio Rome sunset view', desc: '로마 시내가 내려다보이는 황금빛 일몰과 도심 공원', narration: '계단을 올라 핀초 언덕에 서면 성 베드로 돔 너머로 황홀한 노을이 집니다! 이어서 보르게세 공원을 산책하며 하루를 마무리합니다.' }
+      ]
+    },
+    {
+      day: 17, date: '2.15 (월)', country: 'italy', city: '바티칸 시국',
+      cityFallback: 'Vatican City Rome Italy',
+      gradient: 'linear-gradient(135deg, #6d28d9, #1e293b)',
+      title: '바티칸과 나보나 광장',
+      desc: '세계 최대 성당과 천지창조를 보고 천사의 다리를 건너 판테온까지 걷습니다.',
+      spots: [
+        { time: '09:00', name: '바티칸 미술관', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Vatican_Museums', q: 'Vatican Museums Gallery of Maps', fb: 'Vatican Museums spiral staircase', desc: '세계 3대 박물관, 황금빛 회랑과 걸작들', narration: '세계에서 가장 작은 나라 바티칸 시국! 황금빛 지도의 방과 라파엘로의 방을 지나며 인류 예술의 정점을 만납니다.' },
+        { time: '12:00', name: '시스티나 성당', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Sistine_Chapel', q: 'Sistine Chapel ceiling Michelangelo', fb: 'Sistine Chapel Vatican', desc: '미켈란젤로의 <천지창조>와 <최후의 심판>', narration: '고개를 들어 천장을 바라보는 순간 숨이 멎는 미켈란젤로의 천지창조와 최후의 심판을 마주합니다.' },
+        { time: '13:30', name: '성 베드로 대성전 & 광장', cat: '명소', transport: '🚶 도보', highlight: true, wiki: "St._Peter's_Basilica", q: 'St Peters Basilica Vatican Square', fb: 'St Peters Basilica interior dome', desc: '세계 최대 가톨릭 성당과 베르니니 회랑', narration: '미켈란젤로의 피에타를 마주하고, 베르니니의 웅장한 원형 회랑이 감싸는 성 베드로 광장에서 경이로운 스케일을 느낍니다.' },
+        { time: '15:30', name: '산탄젤로성 & 성 천사의 다리', cat: '명소', transport: '🚶 도보', highlight: false, wiki: "Castel_Sant'Angelo", q: 'Castel Sant Angelo Rome bridge', fb: 'Ponte Sant Angelo angels Rome', desc: '테베레 강 위 천사 조각상과 인생샷', narration: '로마 황제의 영묘였던 산탄젤로성을 보고, 아름다운 천사 조각상이 늘어선 다리를 건너며 테베레 강 풍경을 담습니다.' },
+        { time: '17:00', name: '나보나 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Piazza_Navona', q: 'Piazza Navona Rome fountain', fb: 'Fontana dei Quattro Fiumi Rome', desc: '베르니니의 피우미(4대강) 분수', narration: '거리 화가와 음악가들이 어우러진 활기찬 나보나 광장에서 베르니니의 역동적인 4대강 분수를 감상합니다.' },
+        { time: '18:00', name: '판테온', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Pantheon,_Rome', q: 'Pantheon Rome interior oculus', fb: 'Pantheon Rome facade piazza', desc: '2천년 전 완벽한 거대 돔 신전', narration: '천장에 둥근 구멍이 뚫린 2천년 전 기적의 건축물 판테온! 완벽한 반구형 돔 아래에서 고대 로마의 기술력에 감탄합니다.' },
+        { time: '19:00', name: '캄포 데 피오리', cat: '식당', transport: '🚶 도보', highlight: false, wiki: "Campo_de'_Fiori", q: 'Campo de Fiori Rome plaza', fb: 'Rome Trattoria evening street', desc: '활기찬 광장과 로마 저녁 식사 골목', narration: '활기찬 캄포 데 피오리 광장 인근 레스토랑 골목에서 정통 로마 파스타와 피자로 행복한 저녁을 즐깁니다.' }
+      ]
+    },
+    {
+      day: 18, date: '2.16 (화)', country: 'italy', city: '트라스테베레 & 로마 야경',
+      cityFallback: 'Trastevere Rome Italy',
+      gradient: 'linear-gradient(135deg, #9f1239, #0f172a)',
+      title: '로마 야경과 트라스테베레',
+      desc: '강 너머 아기자기한 트라스테베레 골목과 로마 야경을 만끽합니다.',
+      spots: [
+        { time: '11:00', name: '트라스테베레 골목 & 산타 마리아 성당', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Santa_Maria_in_Trastevere', q: 'Trastevere Rome streets', fb: 'Santa Maria in Trastevere mosaic', desc: '로마 현지 감성 골목과 황금빛 모자이크 성당', narration: '테베레 강 너머 아기자기한 트라스테베레 골목을 거닐고 따스한 황금빛 중세 모자이크가 빛나는 산타 마리아 성당을 둘러봅니다.' },
+        { time: '15:30', name: '파올라 분수 & 자니콜로 언덕 일몰', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Fontana_dell%27Acqua_Paola', q: 'Fontana dell Acqua Paola Rome', fb: 'Janiculum Hill Rome view sunset', desc: '웅장한 대분수와 로마 전경이 붉게 물드는 일몰', narration: '웅장한 파올라 분수를 지나 자니콜로 언덕에 오르면 로마의 수많은 돔과 지붕들이 붉게 물드는 환상적인 일몰이 펼쳐집니다.' },
+        { time: '19:30', name: '파브리치오 다리 & 마르셀루스 극장 야경', cat: '명소', transport: '🚶 야경 산책', highlight: false, wiki: 'Theatre_of_Marcellus', q: 'Theatre of Marcellus Rome', fb: 'Ponte Fabricio Tiber Island Rome', desc: '로마에서 가장 오래된 다리와 고대 극장의 야경', narration: '로마에서 가장 오래된 파브리치오 다리를 건너 은은한 조명이 켜진 마르셀루스 극장 야경으로 로마 5박을 아름답게 닫습니다.' }
+      ]
+    },
+    {
+      day: 19, date: '2.17 (수)', country: 'italy', city: '피렌체 입성',
+      cityFallback: 'Florence Italy Renaissance',
+      gradient: 'linear-gradient(135deg, #b91c1c, #1e293b)',
+      title: '르네상스의 심장 피렌체 입성',
+      desc: '고속열차 Italo 9924로 피렌체에 도착해 두오모와 우피치 미술관을 관람합니다.',
+      spots: [
+        { time: '10:40', name: 'Italo 9924 고속열차 (로마 → 피렌체)', cat: '교통', transport: '🚄 10:40 출발 → 12:17 피렌체 도착', highlight: false, wiki: 'Italo_NTV', q: 'Italo NTV high speed train', fb: 'Firenze Santa Maria Novella station', desc: '고속열차 Italo 9924편으로 피렌체 입성', narration: '세련된 붉은색 고속열차 이탈로 9924편에 탑승! 토스카나의 푸른 구릉을 스치며 르네상스의 심장 피렌체로 쾌속 이동합니다.' },
+        { time: '12:30', name: '산타 마리아 노벨라 성당 & Grand Hotel Cavour', cat: '숙소', transport: '🚶 도보', highlight: false, wiki: 'Santa_Maria_Novella', q: 'Santa Maria Novella Florence', fb: 'Florence historic center street', desc: '역 근처 성당 감상 및 숙소 짐 보관', narration: '기하학적 대리석 외관이 아름다운 산타 마리아 노벨라 성당을 지나 Grand Hotel Cavour에 짐을 맡깁니다.' },
+        { time: '13:30', name: '피렌체 중앙시장 점심', cat: '식당', transport: '🚶 도보', highlight: false, wiki: 'Mercato_Centrale,_Florence', q: 'Mercato Centrale Firenze', fb: 'Florence Italy food market', desc: '토스카나 로컬 미식과 곱창버거·파스타', narration: '활기찬 피렌체 중앙시장에서 토스카나 현지 파스타와 명물 곱창버거, 티본스테이크로 든든하게 점심을 먹습니다.' },
+        { time: '15:00', name: '피렌체 두오모 대성당', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Florence_Cathedral', q: 'Florence Cathedral Duomo dome', fb: 'Cattedrale di Santa Maria del Fiore', desc: '브루넬레스키의 붉은 돔과 조토의 종탑', narration: '골목을 빠져나오자마자 눈앞을 가득 채우는 거대한 대리석 두오모! 브루넬레스키의 붉은 돔 앞에서 가족 인증샷은 필수입니다.' },
+        { time: '16:30', name: '베키오궁 & 시뇨리아 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Piazza_della_Signoria', q: 'Palazzo Vecchio Piazza della Signoria Florence', fb: 'Loggia dei Lanzi Florence', desc: '야외 조각 박물관 같은 시뇨리아 광장', narration: '다비드상과 르네상스 명작 조각들이 야외에 늘어선 시뇨리아 광장과 웅장한 베키오궁을 감상합니다.' },
+        { time: '17:00', name: '우피치 미술관', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Uffizi', q: 'Uffizi Gallery Florence', fb: 'Uffizi corridor Florence', desc: '보티첼리 <비너스의 탄생> 등 르네상스 걸작', narration: '르네상스 예술의 정수가 모인 우피치 미술관! 보티첼리의 봄과 비너스의 탄생을 실제로 마주하는 경이로운 시간입니다.' }
+      ]
+    },
+    {
+      day: 20, date: '2.18 (목)', country: 'italy', city: '피렌체 정원 & 노을',
+      cityFallback: 'Florence Italy Arno river',
+      gradient: 'linear-gradient(135deg, #c2410c, #1e293b)',
+      title: '피렌체 남부와 미켈란젤로 언덕',
+      desc: '베키오 다리를 건너 메디치 가문의 정원들을 지나 황홀한 피렌체 노을을 감상합니다.',
+      spots: [
+        { time: '09:30', name: '베키오 다리', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Ponte_Vecchio', q: 'Ponte Vecchio Florence Arno', fb: 'Ponte Vecchio shops Florence', desc: '아르노 강 위 보석 상점들이 늘어선 중세 다리', narration: '중세 모습 그대로 반짝이는 보석 가게들이 다닥다닥 붙어 있는 베키오 다리를 건너 아르노 강 남쪽으로 향합니다.' },
+        { time: '10:30', name: '피티 궁전', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Palazzo_Pitti', q: 'Palazzo Pitti Florence', fb: 'Palazzo Pitti courtyard', desc: '메디치 가문의 웅장하고 화려한 궁전', narration: '메디치 가문의 위세를 보여주는 웅장한 피티 궁전과 화려한 왕실 전시실을 둘러봅니다.' },
+        { time: '13:00', name: '보볼리 정원', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Boboli_Gardens', q: 'Boboli Gardens Florence', fb: 'Giardino di Boboli statues', desc: '조각상과 분수가 어우러진 이탈리아식 정원', narration: '사이프러스 길과 아름다운 분수, 조각상들이 어우러진 드넓은 보볼리 정원을 여유롭게 산책합니다.' },
+        { time: '15:00', name: '바르디니 정원', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Giardino_Bardini', q: 'Giardino Bardini Florence', fb: 'Villa Bardini view Florence', desc: '피렌체 시내가 내려다보이는 고즈넉한 언덕 정원', narration: '한적하고 아름다운 언덕 위 바르디니 정원에서 피렌체 두오모와 붉은 지붕들을 액자처럼 담아봅니다.' },
+        { time: '17:30', name: '미켈란젤로 광장 일몰', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Piazzale_Michelangelo', q: 'Piazzale Michelangelo Florence sunset', fb: 'Florence panorama Duomo sunset', desc: '두오모와 아르노 강이 황금빛으로 물드는 최고의 노을', narration: '아르노 강과 두오모, 붉은 지붕들이 황금빛으로 물드는 미켈란젤로 광장의 일몰! 우리 가족 마음속에 오래 남을 명장면입니다.' }
+      ]
+    },
+    {
+      day: 21, date: '2.19 (금)', country: 'italy', city: '피사의 사탑 & 파리 입성',
+      cityFallback: 'Pisa Italy Piazza dei Miracoli',
+      gradient: 'linear-gradient(135deg, #1d4ed8, #0f172a)',
+      title: '피사의 사탑 & 파리 입성',
+      desc: '아침 일찍 피사의 사탑 인증샷을 남기고 비행기로 낭만의 도시 파리에 입성합니다.',
+      spots: [
+        { time: '09:00', name: '피사의 사탑', cat: '명소', transport: '🚆 기차 / 🚶 도보', highlight: true, wiki: 'Leaning_Tower_of_Pisa', q: 'Leaning Tower of Pisa Piazza dei Miracoli', fb: 'Pisa Cathedral Baptistery', desc: '기적의 광장에서 기울어진 사탑 가족 인증샷', narration: '정말로 기우뚱 기울어진 피사의 사탑! 두 아들과 함께 사탑을 손으로 밀고 떠받치는 유쾌한 가족 인증샷을 잔뜩 찍습니다.' },
+        { time: '13:10', name: '피렌체 공항 → 파리 오를리 공항', cat: '교통', transport: '✈️ 13:10 출발 → 14:55 파리 도착', highlight: false, wiki: 'Paris_Orly_Airport', q: 'Paris Orly Airport', fb: 'Paris aerial skyline France', desc: '비행기로 마지막 나라 프랑스 파리로 이동', narration: '이탈리아와 작별하고 비행기에 탑승! 약 1시간 45분 뒤 드디어 이번 여행의 마지막 챕터, 낭만의 도시 파리에 도착합니다.' },
+        { time: '16:30', name: '시타딘 투어 에펠 파리 체크인', cat: '숙소', transport: '🚕 에펠탑 인근 파리 3박 숙소', highlight: false, wiki: 'Eiffel_Tower', q: 'Paris 15th arrondissement Eiffel Tower street', fb: 'Paris Haussmann street', desc: '에펠탑 인근 숙소 체크인 및 휴식', narration: '에펠탑이 가까운 시타딘 투어 에펠 파리에 체크인! 창밖으로 파리의 공기를 느끼며 내일 투어를 기대합니다.' }
+      ]
+    },
+    {
+      day: 22, date: '2.20 (토)', country: 'france', city: '파리 역사 축선',
+      cityFallback: 'Paris France architecture Seine',
+      gradient: 'linear-gradient(135deg, #1e40af, #0f172a)',
+      title: '파리의 역사 축선과 센강 산책',
+      desc: '노트르담부터 루브르, 샹젤리제, 개선문 야경까지 파리의 심장을 걷습니다.',
+      spots: [
+        { time: '10:00', name: '노트르담 대성당', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Notre-Dame_de_Paris', q: 'Notre Dame de Paris cathedral', fb: 'Ile de la Cite Paris Seine', desc: '시테 섬의 고딕 건축 걸작', narration: '파리의 발상지 시테 섬에 우뚝 선 노트르담 대성당의 장엄한 고딕 외관을 감상하며 파리 첫 완일 투어를 엽니다.' },
+        { time: '11:30', name: '퐁 데 자르 예술의 다리', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Pont_des_Arts', q: 'Pont des Arts Paris Seine', fb: 'Seine river bridges Paris', desc: '센강 위 예술의 다리 산책', narration: '센강을 가로지르는 낭만적인 나무 다리 퐁 데 자르를 걸으며 강바람과 파리 시내 풍경을 만끽합니다.' },
+        { time: '13:30', name: '루브르 박물관', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Louvre', q: 'Louvre Museum pyramid Paris', fb: 'Louvre Museum interior gallery', desc: '유리 피라미드와 <모나리자>, <밀로의 비너스> 관람', narration: '세계 최대 규모 루브르 박물관! 유리 피라미드 앞에서 인증샷을 찍고 모나리자와 밀로의 비너스 등 인류 최고의 걸작을 만납니다.' },
+        { time: '16:00', name: '튈르리 정원 & 콩코드 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Tuileries_Garden', q: 'Jardin des Tuileries Paris', fb: 'Place de la Concorde obelisk Paris', desc: '분수대 산책과 이집트 오벨리스크', narration: '파리지앵처럼 튈르리 정원 초록 의자에 앉아 잠시 숨을 돌리고, 이집트 오벨리스크가 우뚝 선 콩코드 광장을 지납니다.' },
+        { time: '18:00', name: '샹젤리제 거리', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Champs-Élysées', q: 'Champs Elysees Paris evening', fb: 'Paris Champs Elysees avenue', desc: '파리의 화려한 대로 산책과 마카롱 쇼핑', narration: '가로수 조명이 반짝이는 샹젤리제 거리를 걸으며 달콤한 프랑스 정통 마카롱도 가족끼리 나눠 먹습니다.' },
+        { time: '19:00', name: '개선문 야경', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Arc_de_Triomphe', q: 'Arc de Triomphe Paris night', fb: 'Arc de Triomphe view Champs Elysees', desc: '12개 방사형 대로가 뻗어 나가는 찬란한 파리 야경', narration: '샹젤리제 끝에 우뚝 솟은 개선문! 밤하늘 아래 12개 대로가 별처럼 뻗어 나가는 찬란한 파리 야경을 눈에 담습니다.' }
+      ]
+    },
+    {
+      day: 23, date: '2.21 (일)', country: 'france', city: '에펠탑 & 센강',
+      cityFallback: 'Eiffel Tower Paris France',
+      gradient: 'linear-gradient(135deg, #312e81, #0f172a)',
+      title: '에펠탑과 바또 무슈의 낭만',
+      desc: '트로카데로와 마르스 광장에서 에펠탑을 만끽하고 해 질 녘 센강 유람선에 탑승합니다.',
+      spots: [
+        { time: '11:00', name: '트로카데로 광장', cat: '명소', transport: '🚶 도보', highlight: false, wiki: 'Trocadéro,_Paris', q: 'Trocadero Eiffel Tower Paris', fb: 'Palais de Chaillot Eiffel Tower', desc: '에펠탑 정면을 담는 파리 최고의 가족 포토 스팟', narration: '에펠탑이 가장 웅장하고 완벽한 구도로 보이는 트로카데로 광장에서 우리 4인 가족의 파리 인생샷을 남깁니다.' },
+        { time: '14:00', name: '에펠탑 & 마르스 광장', cat: '명소', transport: '🚶 도보', highlight: true, wiki: 'Eiffel_Tower', q: 'Eiffel Tower Champ de Mars Paris', fb: 'Eiffel Tower Paris sunset', desc: '에펠탑 아래 잔디밭 피크닉과 여유로운 휴식', narration: '에펠탑 바로 아래 마르스 광장에서 따뜻한 음료와 빵을 나누며 지난 23일의 추억을 도란도란 이야기합니다.' },
+        { time: '18:30', name: '바또 무슈 센강 유람선 야경', cat: '교통', transport: '🚢 센강 유람선 탑승', highlight: false, wiki: 'Bateaux_Mouches', q: 'Bateaux Mouches Seine Paris', fb: 'Eiffel Tower night Seine river', desc: '해 질 녘 센강 위에서 감상하는 반짝이는 화이트 에펠과 파리 야경', narration: '해 질 녘 센강 위를 미끄러지듯 유람하며 파리 야경을 감상! 정각마다 반짝이는 화이트 에펠 불빛에 감동이 밀려옵니다.' }
+      ]
+    },
+    {
+      day: 24, date: '2.22 (월)', country: 'france', city: '파리 마지막 날 & 귀국',
+      cityFallback: 'Paris France cafe street',
+      gradient: 'linear-gradient(135deg, #334155, #0f172a)',
+      title: '귀국 비행기 탑승',
+      desc: '파리 카페에서 마지막 여유를 즐긴 뒤 추억을 가득 안고 귀국합니다.',
+      spots: [
+        { time: '10:00', name: '파리 아침 카페 & 쇼핑', cat: '식당', transport: '🚶 도보', highlight: false, wiki: 'Café_de_Flore', q: 'Paris cafe terrace croissant', fb: 'Galeries Lafayette Paris dome', desc: '크루아상과 커피로 24일 여행 되돌아보기', narration: '파리 노천 카페에서 따뜻한 커피와 바삭한 크루아상을 즐기며 24일간의 행복했던 순간들을 되돌아봅니다.' },
+        { time: '17:30', name: '샤를 드 골 공항', cat: '교통', transport: '🚕 택시 이동 & 택스리펀', highlight: false, wiki: 'Charles_de_Gaulle_Airport', q: 'Charles de Gaulle Airport Paris', fb: 'Paris CDG Terminal 2', desc: '택스리펀 수속 및 출국 준비', narration: '숙소에서 짐을 찾아 택시로 샤를 드 골 공항 도착! 택스리펀과 출국 수속을 여유롭게 마칩니다.' },
+        { time: '21:00', name: '대한항공 KE902 귀국', cat: '교통', transport: '✈️ 대한항공 직항 귀국', highlight: false, wiki: 'Korean_Air', q: 'Korean Air aircraft', fb: 'Incheon International Airport', desc: '대한항공 직항으로 행복한 귀국', narration: '스페인, 이탈리아, 프랑스 3개국을 누빈 4인 가족의 위대한 24일 대장정 완료! 평생 간직할 추억을 안고 대한민국으로 돌아갑니다.' }
+      ]
+    }
+  ];
+
+  /* =========================================================
+     2. SAFE STORAGE & STATE
+     ========================================================= */
+  const memStore = {};
+  function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+  function safeSet(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+  const state = {
+    filter: 'all',
+    dayIdx: 0,
+    spotIdx: 0,
+    photoIdx: 0,
+    isPlaying: false,
+    photoCycleOn: true,
+    ttsOn: false,
+    speechRate: 1.0,
+    selectedVoiceURI: '',
+    activeLayer: 'a',
+    wishlist: []
+  };
+
+  try {
+    const saved = safeGet('europe2027_family_wishlist_v4');
+    if (saved) state.wishlist = JSON.parse(saved);
+  } catch (e) { state.wishlist = []; }
+
+  const spotPhotoCache = {};      // key -> array of { url, thumb, title }
+  const spotFetchPromises = {};   // key -> Promise
+  let stageLoadToken = 0;
+  let photoCycleTimer = null;
+  let spotAutoTimer = null;
+  let lightboxIdx = 0;
+
+  /* =========================================================
+     3. DOM REFERENCES
+     ========================================================= */
+  const el = {
+    chapterTabs: document.getElementById('chapter-tabs'),
+    daySelector: document.getElementById('day-selector'),
+    stageBackdrop: document.getElementById('stage-backdrop'),
+    stageBackdropLabel: document.getElementById('stage-backdrop-label'),
+    stagePhotoA: document.getElementById('stage-photo-a'),
+    stagePhotoB: document.getElementById('stage-photo-b'),
+    btnPhotoPrev: document.getElementById('btn-photo-prev'),
+    btnPhotoNext: document.getElementById('btn-photo-next'),
+    hudDayTime: document.getElementById('hud-day-time'),
+    hudCityTransport: document.getElementById('hud-city-transport'),
+    hudPhotoCounter: document.getElementById('hud-photo-counter'),
+    hudHighlight: document.getElementById('hud-highlight'),
+    hudEq: document.getElementById('hud-eq'),
+    btnStageHeart: document.getElementById('btn-stage-heart'),
+    btnLightbox: document.getElementById('btn-lightbox'),
+    subCat: document.getElementById('sub-cat'),
+    subTitle: document.getElementById('sub-title'),
+    photoDots: document.getElementById('photo-dots'),
+    subNarration: document.getElementById('sub-narration'),
+    stepProgress: document.getElementById('step-progress'),
+    btnPrevDay: document.getElementById('btn-prev-day'),
+    btnPrevSpot: document.getElementById('btn-prev-spot'),
+    btnPlay: document.getElementById('btn-play'),
+    btnNextSpot: document.getElementById('btn-next-spot'),
+    btnNextDay: document.getElementById('btn-next-day'),
+    btnPhotoCycle: document.getElementById('btn-photo-cycle'),
+    btnVoiceToggle: document.getElementById('btn-voice-toggle'),
+    btnVoiceTest: document.getElementById('btn-voice-test'),
+    voiceSelect: document.getElementById('voice-select'),
+    rateGroup: document.getElementById('rate-group'),
+    voiceStatus: document.getElementById('voice-status'),
+    galleryCountPill: document.getElementById('gallery-count-pill'),
+    btnOpenGalleryLb: document.getElementById('btn-open-gallery-lb'),
+    spotGalleryStrip: document.getElementById('spot-gallery-strip'),
+    bannerDay: document.getElementById('banner-day'),
+    bannerCity: document.getElementById('banner-city'),
+    bannerTitle: document.getElementById('banner-title'),
+    bannerDesc: document.getElementById('banner-desc'),
+    timelineList: document.getElementById('timeline-list'),
+    lightboxModal: document.getElementById('lightbox-modal'),
+    lightboxTitle: document.getElementById('lightbox-title'),
+    lightboxImg: document.getElementById('lightbox-img'),
+    lbPrev: document.getElementById('lb-prev'),
+    lbNext: document.getElementById('lb-next'),
+    lightboxCaptionText: document.getElementById('lightbox-caption-text'),
+    lightboxIndexBadge: document.getElementById('lightbox-index-badge'),
+    lightboxThumbs: document.getElementById('lightbox-thumbs'),
+    btnCloseLightbox: document.getElementById('btn-close-lightbox'),
+    btnOpenWishlist: document.getElementById('btn-open-wishlist'),
+    wishlistCount: document.getElementById('wishlist-count'),
+    wishlistModal: document.getElementById('wishlist-modal'),
+    wishlistContent: document.getElementById('wishlist-content'),
+    btnCloseWishlist: document.getElementById('btn-close-wishlist'),
+    toast: document.getElementById('toast')
+  };
+
+  /* =========================================================
+     4. MULTI-PHOTO ENGINE (5~8 DIVERSE REAL PHOTOS PER SPOT)
+     ========================================================= */
+  const REJECT_REGEX = /(map|plan|logo|icon|flag|coat|arms|seal|diagram|chart|locator|signature|stamp|coin|blank|stub|svg|pdf|djvu|webm|ogv|tif|tiff|blueprint|floorplan|route|schema|emblem|crest|banner|poster)/i;
+
+  function spotCacheKey(dayIdx, spotIdx) {
+    return 'D' + dayIdx + '_S' + spotIdx;
+  }
+
+  function cleanFileTitle(raw) {
+    return (raw || '').replace(/^File:/i, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').trim();
+  }
+
+  async function fetchWikiLeadPhoto(wikiTitle) {
+    if (!wikiTitle) return null;
+    try {
+      const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(wikiTitle));
+      if (!res || !res.ok) return null;
+      const data = await res.json();
+      const orig = data.originalimage && data.originalimage.source;
+      const thumb = data.thumbnail && data.thumbnail.source;
+      const url = orig || thumb;
+      if (!url || REJECT_REGEX.test(url)) return null;
+      return {
+        url: url,
+        thumb: thumb || url,
+        title: data.title || wikiTitle.replace(/_/g, ' ')
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fetchCommonsPhotos(query) {
+    if (!query) return [];
+    try {
+      const apiUrl =
+        'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6' +
+        '&gsrsearch=' + encodeURIComponent(query) +
+        '&gsrlimit=18&prop=imageinfo&iiprop=url|mime|dimensions&iiurlwidth=1200&format=json&origin=*';
+      const res = await fetch(apiUrl);
+      if (!res || !res.ok) return [];
+      const data = await res.json();
+      if (!data.query || !data.query.pages) return [];
+
+      const results = [];
+      const pages = Object.values(data.query.pages);
+      for (let i = 0; i < pages.length; i++) {
+        const p = pages[i];
+        const title = p.title || '';
+        if (REJECT_REGEX.test(title)) continue;
+        const info = p.imageinfo && p.imageinfo[0];
+        if (!info) continue;
+        const mime = (info.mime || '').toLowerCase();
+        if (mime !== 'image/jpeg' && mime !== 'image/webp' && mime !== 'image/png') continue;
+        const w = info.width || 0;
+        const h = info.height || 0;
+        if (w < 500 || h < 320) continue;
+        const imgUrl = info.thumburl || info.url;
+        if (!imgUrl) continue;
+        results.push({
+          url: imgUrl,
+          thumb: imgUrl,
+          title: cleanFileTitle(title)
+        });
+      }
+      return results;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function appendUniquePhotos(targetArr, seenSet, newItems, maxCount) {
+    for (let i = 0; i < newItems.length; i++) {
+      if (targetArr.length >= maxCount) break;
+      const item = newItems[i];
+      if (!item || !item.url) continue;
+      const norm = item.url.split('/').pop().toLowerCase();
+      if (seenSet.has(norm) || seenSet.has(item.url)) continue;
+      seenSet.add(norm);
+      seenSet.add(item.url);
+      targetArr.push(item);
+    }
+  }
+
+  async function fetchSpotPhotos(dayIdx, spotIdx) {
+    const key = spotCacheKey(dayIdx, spotIdx);
+    if (spotPhotoCache[key]) return spotPhotoCache[key];
+    if (spotFetchPromises[key]) return spotFetchPromises[key];
+
+    const dayObj = TRIP_DATA[dayIdx];
+    const spot = dayObj && dayObj.spots[spotIdx];
+    if (!spot) return [];
+
+    const promise = (async () => {
+      const photos = [];
+      const seen = new Set();
+      const TARGET_MIN = 5;
+      const TARGET_MAX = 8;
+
+      // 1. Primary Wikipedia summary photo + Primary Commons query in parallel
+      const [lead, commons1] = await Promise.all([
+        fetchWikiLeadPhoto(spot.wiki),
+        fetchCommonsPhotos(spot.q || spot.wiki.replace(/_/g, ' '))
+      ]);
+
+      if (lead) appendUniquePhotos(photos, seen, [lead], TARGET_MAX);
+      appendUniquePhotos(photos, seen, commons1, TARGET_MAX);
+
+      // 2. Fallback query if under 5 photos
+      if (photos.length < TARGET_MIN && spot.fb) {
+        const commons2 = await fetchCommonsPhotos(spot.fb);
+        appendUniquePhotos(photos, seen, commons2, TARGET_MAX);
+      }
+
+      // 3. City-level scenic fallback if still under 5 photos
+      if (photos.length < TARGET_MIN && dayObj.cityFallback) {
+        const commons3 = await fetchCommonsPhotos(dayObj.cityFallback);
+        appendUniquePhotos(photos, seen, commons3, TARGET_MAX);
+      }
+
+      spotPhotoCache[key] = photos;
+      return photos;
+    })();
+
+    spotFetchPromises[key] = promise;
+    return promise;
+  }
+
+  function preloadNextSpotPhotos(dayIdx, spotIdx) {
+    const dayObj = TRIP_DATA[dayIdx];
+    if (!dayObj) return;
+    let nextD = dayIdx;
+    let nextS = spotIdx + 1;
+    if (nextS >= dayObj.spots.length) {
+      nextD = dayIdx + 1;
+      nextS = 0;
+    }
+    if (nextD < TRIP_DATA.length) {
+      fetchSpotPhotos(nextD, nextS);
+    }
+  }
+
+  /* =========================================================
+     5. ROBUST KOREAN VOICE NARRATION ENGINE (WEB SPEECH API)
+     ========================================================= */
+  let availableVoices = [];
+  let keepAliveInterval = null;
+  let silentFailTimer = null;
+  let speakDelayTimer = null;
+  let speechSessionId = 0;
+
+  function setVoiceStatus(type, msg) {
+    el.voiceStatus.className = 'voice-status-badge' + (type ? ' ' + type : '');
+    el.voiceStatus.textContent = msg;
+    el.hudEq.classList.toggle('speaking', type === 'speaking');
+  }
+
+  function populateVoices() {
+    if (!('speechSynthesis' in window)) {
+      setVoiceStatus('warning', '⚠️ 이 브라우저는 음성 합성을 지원하지 않습니다. 크롬/엣지 브라우저에서 열어주세요.');
+      return;
+    }
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length === 0) return;
+      availableVoices = voices;
+      const koVoices = voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('ko'));
+      const listToShow = koVoices.length > 0 ? koVoices : voices;
+      const prevSelected = state.selectedVoiceURI;
+      el.voiceSelect.innerHTML = '';
+
+      if (koVoices.length === 0) {
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = '기본 한국어 음성 (ko-KR)';
+        el.voiceSelect.appendChild(defOpt);
+      }
+
+      listToShow.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = v.name + ' (' + v.lang + ')';
+        el.voiceSelect.appendChild(opt);
+      });
+
+      if (prevSelected && listToShow.some(v => v.voiceURI === prevSelected)) {
+        el.voiceSelect.value = prevSelected;
+      } else if (koVoices.length > 0) {
+        const preferred = koVoices.find(v => /Google|SunHi|Heami|InJoon|Yuna|Sora/i.test(v.name)) || koVoices[0];
+        state.selectedVoiceURI = preferred.voiceURI;
+        el.voiceSelect.value = preferred.voiceURI;
+      }
+    } catch (e) {}
+  }
+
+  if ('speechSynthesis' in window) {
+    populateVoices();
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+  }
+
+  function clearSpeechTimers() {
+    clearInterval(keepAliveInterval); keepAliveInterval = null;
+    clearTimeout(silentFailTimer); silentFailTimer = null;
+    clearTimeout(speakDelayTimer); speakDelayTimer = null;
+  }
+
+  function stopSpeaking() {
+    speechSessionId++;
+    clearSpeechTimers();
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    window.__currentUtterance = null;
+    el.hudEq.classList.remove('speaking');
+    if (!state.ttsOn) {
+      setVoiceStatus('', '🔇 음성 꺼짐 — [음성 나레이션 ON] 또는 [🎙️ 음성 테스트]를 눌러 한국어 안내를 켜 보세요.');
+    }
+  }
+
+  function speakKorean(text, options) {
+    const opts = options || {};
+    const immediate = !!opts.immediate;
+    const onDoneCallback = typeof opts.onDone === 'function' ? opts.onDone : null;
+
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      setVoiceStatus('warning', '⚠️ 이 브라우저에서는 음성을 지원하지 않습니다. HTML 파일로 저장해 크롬/엣지나 GitHub Pages에서 열어주세요.');
+      if (onDoneCallback) onDoneCallback(false);
+      return;
+    }
+
+    const mySession = ++speechSessionId;
+    clearSpeechTimers();
+
+    const startNow = () => {
+      if (mySession !== speechSessionId) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = state.speechRate;
+      utter.pitch = 1.0;
+      utter.volume = 1.0;
+
+      if (state.selectedVoiceURI && availableVoices.length > 0) {
+        const chosen = availableVoices.find(v => v.voiceURI === state.selectedVoiceURI);
+        if (chosen) utter.voice = chosen;
+      }
+
+      window.__currentUtterance = utter;
+      let started = false;
+
+      silentFailTimer = setTimeout(() => {
+        if (mySession !== speechSessionId) return;
+        if (!started) {
+          setVoiceStatus(
+            'warning',
+            '⚠️ 미리보기(iframe) 환경에서는 브라우저 정책으로 음성이 차단될 수 있습니다. HTML로 저장해 크롬/엣지나 GitHub Pages에서 열면 정상 재생됩니다.'
+          );
+        }
+      }, 1500);
+
+      utter.onstart = () => {
+        if (mySession !== speechSessionId) return;
+        started = true;
+        clearTimeout(silentFailTimer);
+        setVoiceStatus('speaking', '🗣️ 나레이션 재생 중... (' + state.speechRate + 'x)');
+        clearInterval(keepAliveInterval);
+        keepAliveInterval = setInterval(() => {
+          try {
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+          } catch (e) {}
+        }, 10000);
+      };
+
+      utter.onend = () => {
+        if (mySession !== speechSessionId) return;
+        clearSpeechTimers();
+        el.hudEq.classList.remove('speaking');
+        if (state.ttsOn) setVoiceStatus('', '✅ 나레이션 완료 — 다음 포인트로 이동하거나 자동 재생을 켜 보세요.');
+        if (onDoneCallback) onDoneCallback(true);
+      };
+
+      utter.onerror = (ev) => {
+        if (mySession !== speechSessionId) return;
+        clearSpeechTimers();
+        el.hudEq.classList.remove('speaking');
+        if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+        setVoiceStatus('warning', '⚠️ 음성이 재생되지 않았습니다. HTML 파일로 저장해 크롬/엣지나 GitHub Pages에서 열어주세요.');
+        if (onDoneCallback) onDoneCallback(false);
+      };
+
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        setVoiceStatus('warning', '⚠️ 음성 재생 중 오류가 발생했습니다.');
+        if (onDoneCallback) onDoneCallback(false);
+      }
+    };
+
+    try {
+      const busy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if (busy) {
+        window.speechSynthesis.cancel();
+        if (immediate) startNow();
+        else speakDelayTimer = setTimeout(startNow, 60);
+      } else {
+        startNow();
+      }
+    } catch (e) {
+      startNow();
+    }
+  }
+
+  /* =========================================================
+     6. TOAST & WISHLIST
+     ========================================================= */
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2300);
+  }
+
+  function wlKey(dayNum, spotIdx) { return 'D' + dayNum + '_S' + spotIdx; }
+  function isWishlisted(dayNum, spotIdx) { return state.wishlist.includes(wlKey(dayNum, spotIdx)); }
+
+  function toggleWishlist(dayNum, spotIdx, spotName) {
+    const key = wlKey(dayNum, spotIdx);
+    const idx = state.wishlist.indexOf(key);
+    if (idx >= 0) {
+      state.wishlist.splice(idx, 1);
+      showToast('기대 포인트에서 제외했어요.');
+    } else {
+      state.wishlist.push(key);
+      showToast('❤️ "' + spotName + '" 기대 포인트에 담았어요!');
+    }
+    safeSet('europe2027_family_wishlist_v4', JSON.stringify(state.wishlist));
+    updateWishlistUI();
+  }
+
+  function updateWishlistUI() {
+    el.wishlistCount.textContent = String(state.wishlist.length);
+    const dayObj = TRIP_DATA[state.dayIdx];
+    const hearted = isWishlisted(dayObj.day, state.spotIdx);
+    el.btnStageHeart.classList.toggle('hearted', hearted);
+    el.btnStageHeart.textContent = hearted ? '❤️ 기대됨' : '🤍 기대돼요';
+    renderTimeline();
+  }
+
+  function renderWishlistModal() {
+    if (state.wishlist.length === 0) {
+      el.wishlistContent.innerHTML = '<div class="wishlist-empty">아직 하트를 누른 장소가 없어요.<br>기대되는 장소의 🤍 버튼을 눌러 가족 리스트를 채워보세요!</div>';
+      return;
+    }
+    el.wishlistContent.innerHTML = state.wishlist.map(key => {
+      const parts = key.replace('D', '').split('_S');
+      const dNum = parseInt(parts[0], 10);
+      const sIdx = parseInt(parts[1], 10);
+      const dayObj = TRIP_DATA.find(d => d.day === dNum);
+      if (!dayObj || !dayObj.spots[sIdx]) return '';
+      const sp = dayObj.spots[sIdx];
+      return `
+        <div class="wishlist-item">
+          <div class="wishlist-item-info" data-jump-day="${dNum - 1}" data-jump-spot="${sIdx}">
+            <div class="wishlist-item-sub">DAY ${dayObj.day} (${dayObj.date}) · ${dayObj.city} · ${sp.time}</div>
+            <div class="wishlist-item-title">${sp.name}</div>
+          </div>
+          <button class="mini-btn hearted" data-remove-day="${dNum}" data-remove-spot="${sIdx}" type="button">삭제</button>
+        </div>
+      `;
+    }).join('');
+
+    el.wishlistContent.querySelectorAll('[data-jump-day]').forEach(node => {
+      node.addEventListener('click', () => {
+        const dIdx = parseInt(node.getAttribute('data-jump-day'), 10);
+        const sIdx = parseInt(node.getAttribute('data-jump-spot'), 10);
+        el.wishlistModal.classList.remove('open');
+        selectDay(dIdx, sIdx, true);
+      });
+    });
+
+    el.wishlistContent.querySelectorAll('[data-remove-day]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dNum = parseInt(btn.getAttribute('data-remove-day'), 10);
+        const sIdx = parseInt(btn.getAttribute('data-remove-spot'), 10);
+        toggleWishlist(dNum, sIdx, '');
+        renderWishlistModal();
+      });
+    });
+  }
+
+  /* =========================================================
+     7. STAGE DUAL-LAYER PHOTO DISPLAY & CYCLING
+     ========================================================= */
+  function showStagePhoto(photos, idx) {
+    if (!photos || photos.length === 0) {
+      el.stagePhotoA.classList.remove('active');
+      el.stagePhotoB.classList.remove('active');
+      el.hudPhotoCounter.textContent = '📷 0 / 0';
+      return;
+    }
+
+    const safeIdx = ((idx % photos.length) + photos.length) % photos.length;
+    state.photoIdx = safeIdx;
+    const item = photos[safeIdx];
+
+    const incoming = state.activeLayer === 'a' ? el.stagePhotoB : el.stagePhotoA;
+    const outgoing = state.activeLayer === 'a' ? el.stagePhotoA : el.stagePhotoB;
+
+    const myToken = stageLoadToken;
+    incoming.onload = () => {
+      if (myToken !== stageLoadToken) return;
+      incoming.classList.add('active', 'kenburns');
+      outgoing.classList.remove('active');
+      state.activeLayer = state.activeLayer === 'a' ? 'b' : 'a';
+      el.stageBackdropLabel.style.opacity = '0';
+    };
+    incoming.onerror = () => {
+      if (myToken !== stageLoadToken) return;
+      el.stageBackdropLabel.style.opacity = '1';
+    };
+    incoming.src = item.url;
+
+    el.hudPhotoCounter.textContent = '📷 ' + (safeIdx + 1) + ' / ' + photos.length;
+
+    // Update dots & gallery strip active ring
+    el.photoDots.querySelectorAll('.photo-dot').forEach((d, i) => d.classList.toggle('active', i === safeIdx));
+    el.spotGalleryStrip.querySelectorAll('.spot-photo-card').forEach((c, i) => {
+      c.classList.toggle('active', i === safeIdx);
+    });
+  }
+
+  function startPhotoCycleTimer(photos) {
+    clearInterval(photoCycleTimer);
+    if (!state.photoCycleOn || !photos || photos.length <= 1) return;
+    photoCycleTimer = setInterval(() => {
+      const currentPhotos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+      if (currentPhotos.length > 1) {
+        showStagePhoto(currentPhotos, state.photoIdx + 1);
+      }
+    }, 3500);
+  }
+
+  function renderSpotGalleryStrip(photos) {
+    el.spotGalleryStrip.innerHTML = '';
+    el.photoDots.innerHTML = '';
+
+    if (!photos || photos.length === 0) {
+      el.galleryCountPill.textContent = '사진 없음';
+      el.spotGalleryStrip.innerHTML = '<div style="font-size:0.82rem; color:var(--text-muted); padding:10px 0;">이 포인트의 현장 사진을 불러오지 못했습니다.</div>';
+      return;
+    }
+
+    el.galleryCountPill.textContent = '총 ' + photos.length + '장';
+
+    photos.forEach((p, i) => {
+      // Photo dot
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'photo-dot' + (i === state.photoIdx ? ' active' : '');
+      dot.setAttribute('aria-label', (i + 1) + '번 사진');
+      dot.addEventListener('click', () => {
+        showStagePhoto(photos, i);
+        startPhotoCycleTimer(photos);
+      });
+      el.photoDots.appendChild(dot);
+
+      // Gallery thumbnail card
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'spot-photo-card' + (i === state.photoIdx ? ' active' : '');
+      card.innerHTML = `
+        <img src="${p.thumb}" alt="${p.title}" loading="lazy" referrerpolicy="no-referrer">
+        <span class="photo-num-badge">${i + 1}</span>
+      `;
+      card.addEventListener('click', () => {
+        showStagePhoto(photos, i);
+        startPhotoCycleTimer(photos);
+      });
+      el.spotGalleryStrip.appendChild(card);
+    });
+  }
+
+  /* =========================================================
+     8. RENDER DAY SELECTOR, STAGE & TIMELINE
+     ========================================================= */
+  function renderDaySelector() {
+    el.daySelector.innerHTML = '';
+    TRIP_DATA.forEach((d, idx) => {
+      if (state.filter !== 'all' && d.country !== state.filter) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-pill' + (idx === state.dayIdx ? ' active' : '');
+      btn.innerHTML = `
+        <div class="day-pill-top">
+          <span>DAY ${d.day}</span>
+          <span class="day-pill-date">${d.date}</span>
+        </div>
+        <div class="day-pill-city">${d.city}</div>
+      `;
+      btn.addEventListener('click', () => selectDay(idx, 0, true));
+      el.daySelector.appendChild(btn);
+    });
+
+    const activePill = el.daySelector.querySelector('.day-pill.active');
+    if (activePill && activePill.scrollIntoView) {
+      try { activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+    }
+  }
+
+  function renderStage(fromUserClick) {
+    const dayObj = TRIP_DATA[state.dayIdx];
+    const spot = dayObj.spots[state.spotIdx];
+    const token = ++stageLoadToken;
+    state.photoIdx = 0;
+
+    clearInterval(photoCycleTimer);
+    clearTimeout(spotAutoTimer);
+
+    // Backdrop & loading skeletons
+    el.stageBackdrop.style.background = dayObj.gradient;
+    el.stageBackdropLabel.textContent = '📷 ' + spot.name + ' 현장 사진 불러오는 중...';
+    el.stageBackdropLabel.style.opacity = '1';
+    el.stagePhotoA.classList.remove('active');
+    el.stagePhotoB.classList.remove('active');
+
+    el.galleryCountPill.textContent = '사진 불러오는 중...';
+    el.spotGalleryStrip.innerHTML = '<div class="gallery-skeleton"></div><div class="gallery-skeleton"></div><div class="gallery-skeleton"></div><div class="gallery-skeleton"></div><div class="gallery-skeleton"></div>';
+    el.photoDots.innerHTML = '';
+
+    // HUD & Subtitle
+    el.hudDayTime.textContent = 'DAY ' + dayObj.day + ' (' + dayObj.date + ') · ' + spot.time;
+    el.hudCityTransport.textContent = dayObj.city + ' · ' + spot.transport;
+    el.hudPhotoCounter.textContent = '📷 로딩 중';
+    el.hudHighlight.style.display = spot.highlight ? 'inline-flex' : 'none';
+
+    const hearted = isWishlisted(dayObj.day, state.spotIdx);
+    el.btnStageHeart.classList.toggle('hearted', hearted);
+    el.btnStageHeart.textContent = hearted ? '❤️ 기대됨' : '🤍 기대돼요';
+
+    el.subCat.className = 'spot-cat-badge cat-' + spot.cat;
+    el.subCat.textContent = spot.cat;
+    el.subTitle.textContent = spot.name;
+    el.subNarration.textContent = spot.narration;
+
+    // Step progress
+    el.stepProgress.innerHTML = '';
+    dayObj.spots.forEach((_, i) => {
+      const seg = document.createElement('div');
+      seg.className = 'step-seg' + (i < state.spotIdx ? ' done' : (i === state.spotIdx ? ' current' : ''));
+      seg.addEventListener('click', () => selectSpot(i, true));
+      el.stepProgress.appendChild(seg);
+    });
+
+    el.timelineList.querySelectorAll('.timeline-card').forEach((c, i) => c.classList.toggle('active', i === state.spotIdx));
+
+    // Fetch 5~8 real photos for current spot
+    fetchSpotPhotos(state.dayIdx, state.spotIdx).then(photos => {
+      if (token !== stageLoadToken) return;
+      renderSpotGalleryStrip(photos);
+      if (photos.length > 0) {
+        showStagePhoto(photos, 0);
+        startPhotoCycleTimer(photos);
+      } else {
+        el.stageBackdropLabel.textContent = '✨ ' + dayObj.city + ' · ' + spot.name;
+      }
+      // Update timeline badge count if visible
+      const badge = el.timelineList.querySelector('[data-photo-count="' + state.spotIdx + '"]');
+      if (badge && photos.length > 0) badge.textContent = '📷 ' + photos.length + '장';
+      const thumbImg = el.timelineList.querySelector('[data-tl-thumb="' + state.spotIdx + '"]');
+      if (thumbImg && photos[0]) {
+        thumbImg.onload = () => thumbImg.classList.add('loaded');
+        thumbImg.src = photos[0].thumb;
+      }
+      preloadNextSpotPhotos(state.dayIdx, state.spotIdx);
+    });
+
+    // Voice Narration & Auto-Play Synchronization
+    const narrationText = spot.name + '. ' + spot.narration;
+
+    if (state.ttsOn) {
+      if (state.isPlaying) {
+        const safeFallbackMs = Math.max(10000, Math.round((narrationText.length * 165) / state.speechRate));
+        spotAutoTimer = setTimeout(() => { if (state.isPlaying) nextSpot(true); }, safeFallbackMs);
+      }
+      speakKorean(narrationText, {
+        immediate: !!fromUserClick,
+        onDone: () => {
+          if (state.isPlaying) {
+            clearTimeout(spotAutoTimer);
+            spotAutoTimer = setTimeout(() => { if (state.isPlaying) nextSpot(true); }, 1400);
+          }
+        }
+      });
+    } else if (state.isPlaying) {
+      // Show ~3 photos of this spot before moving to the next spot
+      spotAutoTimer = setTimeout(() => { if (state.isPlaying) nextSpot(true); }, 10500);
+    }
+  }
+
+  function renderTimeline() {
+    const dayObj = TRIP_DATA[state.dayIdx];
+    el.bannerDay.textContent = 'DAY ' + dayObj.day + ' · ' + dayObj.date;
+    el.bannerCity.textContent = dayObj.city;
+    el.bannerTitle.textContent = dayObj.title;
+    el.bannerDesc.textContent = dayObj.desc;
+
+    el.timelineList.innerHTML = '';
+    dayObj.spots.forEach((spot, i) => {
+      const hearted = isWishlisted(dayObj.day, i);
+      const cached = spotPhotoCache[spotCacheKey(state.dayIdx, i)];
+      const countText = cached ? '📷 ' + cached.length + '장' : '📷 5+장';
+      const mapQuery = encodeURIComponent(spot.name + ' ' + dayObj.city);
+
+      const card = document.createElement('div');
+      card.className = 'timeline-card' + (i === state.spotIdx ? ' active' : '');
+      card.innerHTML = `
+        <div class="tl-step cat-${spot.cat}">${i + 1}</div>
+        <div class="tl-body">
+          <div class="tl-meta">
+            <span class="tl-time">${spot.time}</span>
+            <span class="spot-cat-badge cat-${spot.cat}">${spot.cat}</span>
+            <span class="tl-transport">${spot.transport}</span>
+            <span class="tl-photo-badge" data-photo-count="${i}">${countText}</span>
+          </div>
+          <div class="tl-name">
+            <span>${spot.name}</span>
+            ${spot.highlight ? '<span class="tl-star">⭐ 필수</span>' : ''}
+          </div>
+          <p class="tl-desc">${spot.desc}</p>
+          <div class="tl-actions">
+            <button class="mini-btn ${hearted ? 'hearted' : ''}" data-heart="${i}" type="button">
+              ${hearted ? '❤️ 기대됨' : '🤍 기대 포인트 담기'}
+            </button>
+            <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer" data-ext="1">
+              📍 구글 지도 보기
+            </a>
+          </div>
+        </div>
+        <div class="tl-thumb" style="background:${dayObj.gradient};">
+          <img data-tl-thumb="${i}" alt="${spot.name}" referrerpolicy="no-referrer">
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-heart]') || e.target.closest('[data-ext]')) return;
+        selectSpot(i, true);
+        try { el.stageBackdrop.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      });
+
+      card.querySelector('[data-heart]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWishlist(dayObj.day, i, spot.name);
+      });
+
+      el.timelineList.appendChild(card);
+
+      // Fill lead thumbnail if cached, or lazily fetch
+      const imgEl = card.querySelector('[data-tl-thumb="' + i + '"]');
+      if (cached && cached[0]) {
+        imgEl.onload = () => imgEl.classList.add('loaded');
+        imgEl.src = cached[0].thumb;
+      } else {
+        fetchSpotPhotos(state.dayIdx, i).then(photos => {
+          if (photos && photos[0] && imgEl) {
+            imgEl.onload = () => imgEl.classList.add('loaded');
+            imgEl.src = photos[0].thumb;
+          }
+          const badge = card.querySelector('[data-photo-count="' + i + '"]');
+          if (badge && photos && photos.length > 0) badge.textContent = '📷 ' + photos.length + '장';
+        });
+      }
+    });
+  }
+
+  /* =========================================================
+     9. MULTI-PHOTO LIGHTBOX MODAL
+     ========================================================= */
+  function openLightbox(startIdx) {
+    const dayObj = TRIP_DATA[state.dayIdx];
+    const spot = dayObj.spots[state.spotIdx];
+    const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+    if (photos.length === 0) {
+      showToast('현장 사진을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+      return;
+    }
+
+    lightboxIdx = typeof startIdx === 'number' ? startIdx : state.photoIdx;
+    el.lightboxTitle.textContent = 'DAY ' + dayObj.day + ' · ' + spot.name;
+
+    el.lightboxThumbs.innerHTML = '';
+    photos.forEach((p, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lb-thumb' + (i === lightboxIdx ? ' active' : '');
+      btn.innerHTML = `<img src="${p.thumb}" alt="${p.title}" referrerpolicy="no-referrer">`;
+      btn.addEventListener('click', () => updateLightboxImage(photos, i));
+      el.lightboxThumbs.appendChild(btn);
+    });
+
+    updateLightboxImage(photos, lightboxIdx);
+    el.lightboxModal.classList.add('open');
+  }
+
+  function updateLightboxImage(photos, idx) {
+    if (!photos || photos.length === 0) return;
+    lightboxIdx = ((idx % photos.length) + photos.length) % photos.length;
+    const item = photos[lightboxIdx];
+    el.lightboxImg.src = item.url;
+    el.lightboxCaptionText.textContent = item.title || TRIP_DATA[state.dayIdx].spots[state.spotIdx].name;
+    el.lightboxIndexBadge.textContent = (lightboxIdx + 1) + ' / ' + photos.length;
+    el.lightboxThumbs.querySelectorAll('.lb-thumb').forEach((t, i) => t.classList.toggle('active', i === lightboxIdx));
+  }
+
+  /* =========================================================
+     10. NAVIGATION & PLAYBACK CONTROLS
+     ========================================================= */
+  function selectDay(dayIdx, spotIdx, fromUserClick) {
+    state.dayIdx = Math.max(0, Math.min(TRIP_DATA.length - 1, dayIdx));
+    const maxSpot = TRIP_DATA[state.dayIdx].spots.length - 1;
+    state.spotIdx = Math.max(0, Math.min(maxSpot, spotIdx || 0));
+    renderDaySelector();
+    renderTimeline();
+    renderStage(fromUserClick);
+  }
+
+  function selectSpot(spotIdx, fromUserClick) {
+    const maxSpot = TRIP_DATA[state.dayIdx].spots.length - 1;
+    state.spotIdx = Math.max(0, Math.min(maxSpot, spotIdx));
+    renderStage(fromUserClick);
+  }
+
+  function nextSpot(isAuto) {
+    const dayObj = TRIP_DATA[state.dayIdx];
+    if (state.spotIdx < dayObj.spots.length - 1) {
+      selectSpot(state.spotIdx + 1, !isAuto);
+    } else if (state.dayIdx < TRIP_DATA.length - 1) {
+      selectDay(state.dayIdx + 1, 0, !isAuto);
+    } else if (isAuto) {
+      stopPlayback();
+      showToast('🎉 24일 유럽 가상 브이로그를 모두 감상했어요!');
+    }
+  }
+
+  function prevSpot() {
+    if (state.spotIdx > 0) {
+      selectSpot(state.spotIdx - 1, true);
+    } else if (state.dayIdx > 0) {
+      const prevLen = TRIP_DATA[state.dayIdx - 1].spots.length;
+      selectDay(state.dayIdx - 1, prevLen - 1, true);
+    }
+  }
+
+  function startPlayback() {
+    state.isPlaying = true;
+    el.btnPlay.textContent = '⏸ 일시정지';
+    renderStage(true);
+  }
+
+  function stopPlayback() {
+    state.isPlaying = false;
+    el.btnPlay.textContent = '▶ 자동 재생';
+    clearTimeout(spotAutoTimer);
+    stopSpeaking();
+  }
+
+  /* =========================================================
+     11. EVENT LISTENERS
+     ========================================================= */
+  el.chapterTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('.chapter-tab');
+    if (!tab) return;
+    state.filter = tab.getAttribute('data-filter');
+    el.chapterTabs.querySelectorAll('.chapter-tab').forEach(t => t.classList.toggle('active', t === tab));
+    const firstIdx = TRIP_DATA.findIndex(d => state.filter === 'all' || d.country === state.filter);
+    if (firstIdx >= 0) selectDay(firstIdx, 0, true);
+  });
+
+  el.btnPrevDay.addEventListener('click', () => { if (state.dayIdx > 0) selectDay(state.dayIdx - 1, 0, true); });
+  el.btnNextDay.addEventListener('click', () => { if (state.dayIdx < TRIP_DATA.length - 1) selectDay(state.dayIdx + 1, 0, true); });
+  el.btnPrevSpot.addEventListener('click', prevSpot);
+  el.btnNextSpot.addEventListener('click', () => nextSpot(false));
+
+  el.btnPlay.addEventListener('click', () => {
+    if (state.isPlaying) stopPlayback();
+    else startPlayback();
+  });
+
+  el.btnPhotoPrev.addEventListener('click', () => {
+    const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+    if (photos.length > 0) {
+      showStagePhoto(photos, state.photoIdx - 1);
+      startPhotoCycleTimer(photos);
+    }
+  });
+
+  el.btnPhotoNext.addEventListener('click', () => {
+    const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+    if (photos.length > 0) {
+      showStagePhoto(photos, state.photoIdx + 1);
+      startPhotoCycleTimer(photos);
+    }
+  });
+
+  el.btnPhotoCycle.addEventListener('click', () => {
+    state.photoCycleOn = !state.photoCycleOn;
+    el.btnPhotoCycle.classList.toggle('active-toggle', state.photoCycleOn);
+    el.btnPhotoCycle.textContent = state.photoCycleOn ? '🎞️ 사진 자동 전환 ON' : '⏸ 사진 자동 전환 OFF';
+    const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+    if (state.photoCycleOn) startPhotoCycleTimer(photos);
+    else clearInterval(photoCycleTimer);
+  });
+
+  el.btnVoiceToggle.addEventListener('click', () => {
+    state.ttsOn = !state.ttsOn;
+    el.btnVoiceToggle.classList.toggle('on', state.ttsOn);
+    el.btnVoiceToggle.textContent = state.ttsOn ? '🔊 음성 나레이션 ON' : '🔇 음성 나레이션 OFF';
+    if (state.ttsOn) {
+      populateVoices();
+      const sp = TRIP_DATA[state.dayIdx].spots[state.spotIdx];
+      speakKorean(sp.name + '. ' + sp.narration, {
+        immediate: true,
+        onDone: () => {
+          if (state.isPlaying) {
+            clearTimeout(spotAutoTimer);
+            spotAutoTimer = setTimeout(() => { if (state.isPlaying) nextSpot(true); }, 1400);
+          }
+        }
+      });
+    } else {
+      stopSpeaking();
+    }
+  });
+
+  el.btnVoiceTest.addEventListener('click', () => {
+    populateVoices();
+    speakKorean('안녕하세요! 2027년 우리 가족 유럽 24일 가상 브이로그 음성 안내가 정상 작동 중입니다.', { immediate: true });
+  });
+
+  el.voiceSelect.addEventListener('change', (e) => {
+    state.selectedVoiceURI = e.target.value;
+    if (state.ttsOn) {
+      const sp = TRIP_DATA[state.dayIdx].spots[state.spotIdx];
+      speakKorean(sp.name + '. ' + sp.narration, { immediate: true });
+    }
+  });
+
+  el.rateGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.rate-btn');
+    if (!btn) return;
+    state.speechRate = parseFloat(btn.getAttribute('data-rate')) || 1.0;
+    el.rateGroup.querySelectorAll('.rate-btn').forEach(b => b.classList.toggle('active', b === btn));
+    if (state.ttsOn) {
+      const sp = TRIP_DATA[state.dayIdx].spots[state.spotIdx];
+      speakKorean(sp.name + '. ' + sp.narration, { immediate: true });
+    }
+  });
+
+  el.btnStageHeart.addEventListener('click', () => {
+    const dayObj = TRIP_DATA[state.dayIdx];
+    const sp = dayObj.spots[state.spotIdx];
+    toggleWishlist(dayObj.day, state.spotIdx, sp.name);
+  });
+
+  el.btnLightbox.addEventListener('click', () => openLightbox(state.photoIdx));
+  el.btnOpenGalleryLb.addEventListener('click', () => openLightbox(state.photoIdx));
+  el.btnCloseLightbox.addEventListener('click', () => el.lightboxModal.classList.remove('open'));
+  el.lightboxModal.addEventListener('click', (e) => { if (e.target === el.lightboxModal) el.lightboxModal.classList.remove('open'); });
+  el.lbPrev.addEventListener('click', () => {
+    const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+    updateLightboxImage(photos, lightboxIdx - 1);
+  });
+  el.lbNext.addEventListener('click', () => {
+    const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+    updateLightboxImage(photos, lightboxIdx + 1);
+  });
+
+  el.btnOpenWishlist.addEventListener('click', () => {
+    renderWishlistModal();
+    el.wishlistModal.classList.add('open');
+  });
+  el.btnCloseWishlist.addEventListener('click', () => el.wishlistModal.classList.remove('open'));
+  el.wishlistModal.addEventListener('click', (e) => { if (e.target === el.wishlistModal) el.wishlistModal.classList.remove('open'); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      el.lightboxModal.classList.remove('open');
+      el.wishlistModal.classList.remove('open');
+    } else if (el.lightboxModal.classList.contains('open')) {
+      const photos = spotPhotoCache[spotCacheKey(state.dayIdx, state.spotIdx)] || [];
+      if (e.key === 'ArrowRight') updateLightboxImage(photos, lightboxIdx + 1);
+      else if (e.key === 'ArrowLeft') updateLightboxImage(photos, lightboxIdx - 1);
+    } else if (e.key === 'ArrowRight') {
+      nextSpot(false);
+    } else if (e.key === 'ArrowLeft') {
+      prevSpot();
+    }
+  });
+
+  /* =========================================================
+     12. INIT
+     ========================================================= */
+  updateWishlistUI();
+  selectDay(0, 0, false);
+})();
+</script>
+</body>
+</html>
