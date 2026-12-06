@@ -843,12 +843,6 @@
     color: var(--gold-bright);
   }
 
-  .ctrl-btn.bgm-on {
-    background: rgba(45, 212, 191, 0.2);
-    border-color: rgba(45, 212, 191, 0.55);
-    color: #99f6e4;
-  }
-
   /* VOICE NARRATION BAR */
   .voice-bar {
     background: linear-gradient(135deg, rgba(45, 212, 191, 0.08), rgba(212, 163, 89, 0.06));
@@ -1500,7 +1494,6 @@
         <button id="btn-next-day" class="ctrl-btn" type="button">다음 날 ⏭</button>
       </div>
       <div class="ctrl-group">
-        <button id="btn-bgm" class="ctrl-btn" type="button">🎵 다큐 BGM OFF</button>
         <button id="btn-letterbox" class="ctrl-btn active-toggle" type="button">🎬 시네마 비율 ON</button>
         <button id="btn-chapter-card" class="ctrl-btn active-toggle" type="button">🎞️ 챕터 카드 ON</button>
         <button id="btn-photo-cycle" class="ctrl-btn active-toggle" type="button">🖼️ 자동 카메라 워크 ON</button>
@@ -1525,7 +1518,7 @@
         </div>
       </div>
       <div id="voice-status" class="voice-status-badge">
-        🔇 나레이션 꺼짐 — [다큐 나레이션 ON]과 [🎵 다큐 BGM ON]을 함께 켜면 음성 재생 시 배경음이 자동으로 부드럽게 낮아집니다.
+        🔇 나레이션 꺼짐 — 음성 나레이션을 켜면 포인트 설명을 들을 수 있습니다.
       </div>
     </div>
 
@@ -1615,7 +1608,6 @@
     photoCycleOn: true,
     letterboxOn: true,
     chapterCardOn: true,
-    bgmOn: false,
     ttsOn: false,
     speechRate: 1.0,
     selectedVoiceURI: '',
@@ -1675,7 +1667,6 @@
     btnPlay: document.getElementById('btn-play'),
     btnNextSpot: document.getElementById('btn-next-spot'),
     btnNextDay: document.getElementById('btn-next-day'),
-    btnBgm: document.getElementById('btn-bgm'),
     btnLetterbox: document.getElementById('btn-letterbox'),
     btnChapterCard: document.getElementById('btn-chapter-card'),
     btnPhotoCycle: document.getElementById('btn-photo-cycle'),
@@ -1713,119 +1704,6 @@
     btnCloseWishlist: document.getElementById('btn-close-wishlist'),
     toast: document.getElementById('toast')
   };
-
-  /* =========================================================
-     4. WEB AUDIO API CINEMATIC DOCUMENTARY BGM + AUTO DUCKING
-     ========================================================= */
-  let audioCtx = null;
-  let bgmMasterGain = null;
-  let bgmTimer = null;
-  let bgmChordIdx = 0;
-
-  // Warm emotional documentary chord progression (C major9 -> Am9 -> Fmaj9 -> G6)
-  const DOCU_CHORDS = [
-    [130.81, 196.00, 246.94, 293.66, 329.63],
-    [110.00, 164.81, 220.00, 246.94, 329.63],
-    [87.31,  174.61, 220.00, 261.63, 329.63],
-    [98.00,  196.00, 246.94, 293.66, 329.63]
-  ];
-  const ARP_NOTES = [523.25, 659.25, 587.33, 493.88, 440.00, 523.25, 659.25, 783.99];
-
-  function duckBgm(isSpeaking) {
-    if (!audioCtx || !bgmMasterGain || !state.bgmOn) return;
-    try {
-      const now = audioCtx.currentTime;
-      const target = isSpeaking ? 0.05 : 0.18;
-      bgmMasterGain.gain.cancelScheduledValues(now);
-      bgmMasterGain.gain.setTargetAtTime(target, now, 0.35);
-    } catch (e) {}
-  }
-
-  function playBgmBar() {
-    if (!audioCtx || !bgmMasterGain || !state.bgmOn) return;
-    try {
-      const now = audioCtx.currentTime;
-      const chord = DOCU_CHORDS[bgmChordIdx % DOCU_CHORDS.length];
-      bgmChordIdx++;
-
-      // Warm filtered pad chord
-      chord.forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-        osc.type = i === 0 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(620, now);
-
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(i === 0 ? 0.24 : 0.11, now + 1.4);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 5.2);
-
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(bgmMasterGain);
-        osc.start(now);
-        osc.stop(now + 5.4);
-      });
-
-      // Gentle documentary piano-like bell notes
-      [0.4, 2.0, 3.6].forEach((offset, k) => {
-        const noteFreq = ARP_NOTES[(bgmChordIdx * 2 + k) % ARP_NOTES.length];
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(noteFreq, now + offset);
-        g.gain.setValueAtTime(0.0001, now + offset);
-        g.gain.linearRampToValueAtTime(0.09, now + offset + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0005, now + offset + 2.2);
-        osc.connect(g);
-        g.connect(bgmMasterGain);
-        osc.start(now + offset);
-        osc.stop(now + offset + 2.4);
-      });
-    } catch (e) {}
-  }
-
-  function startBgm() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) {
-        showToast('이 브라우저에서는 Web Audio BGM을 지원하지 않습니다.');
-        return;
-      }
-      if (!audioCtx) {
-        audioCtx = new AudioCtx();
-        bgmMasterGain = audioCtx.createGain();
-        bgmMasterGain.gain.value = 0.18;
-        bgmMasterGain.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      state.bgmOn = true;
-      el.btnBgm.classList.add('bgm-on');
-      el.btnBgm.textContent = '🎵 다큐 BGM ON';
-      const speakingNow = ('speechSynthesis' in window) && window.speechSynthesis.speaking;
-      duckBgm(speakingNow);
-      playBgmBar();
-      clearInterval(bgmTimer);
-      bgmTimer = setInterval(playBgmBar, 4800);
-    } catch (e) {
-      showToast('배경음악을 시작할 수 없습니다.');
-    }
-  }
-
-  function stopBgm() {
-    state.bgmOn = false;
-    el.btnBgm.classList.remove('bgm-on');
-    el.btnBgm.textContent = '🎵 다큐 BGM OFF';
-    clearInterval(bgmTimer);
-    bgmTimer = null;
-    if (audioCtx && bgmMasterGain) {
-      try {
-        bgmMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
-      } catch (e) {}
-    }
-  }
 
   /* =========================================================
      5. CHAPTER TITLE CARD & OPENING SEQUENCE
@@ -1965,7 +1843,7 @@
   }
 
   /* =========================================================
-     7. ROBUST KOREAN VOICE NARRATION ENGINE + BGM AUTO DUCKING
+     7. ROBUST KOREAN VOICE NARRATION ENGINE
      ========================================================= */
   let availableVoices = [];
   let keepAliveInterval = null;
@@ -2034,9 +1912,8 @@
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     window.__currentUtterance = null;
     el.hudEq.classList.remove('speaking');
-    duckBgm(false);
     if (!state.ttsOn) {
-      setVoiceStatus('', '🔇 나레이션 꺼짐 — [다큐 나레이션 ON]과 [🎵 다큐 BGM ON]을 함께 켜면 음성 재생 시 배경음이 자동으로 낮아집니다.');
+      setVoiceStatus('', '🔇 나레이션 꺼짐 — 음성 나레이션을 켜면 포인트 설명을 들을 수 있습니다.');
     }
   }
 
@@ -2081,7 +1958,6 @@
         if (mySession !== speechSessionId) return;
         started = true;
         clearTimeout(silentFailTimer);
-        duckBgm(true);
         setVoiceStatus('speaking', '🗣️ 다큐멘터리 나레이션 재생 중... (' + state.speechRate + 'x)');
         clearInterval(keepAliveInterval);
         keepAliveInterval = setInterval(() => {
@@ -2097,7 +1973,6 @@
         if (mySession !== speechSessionId) return;
         clearSpeechTimers();
         el.hudEq.classList.remove('speaking');
-        duckBgm(false);
         if (state.ttsOn) setVoiceStatus('', '✅ 나레이션 완료 — 다음 씬으로 이동하거나 자동 재생을 켜 보세요.');
         if (onDoneCallback) onDoneCallback(true);
       };
@@ -2106,7 +1981,6 @@
         if (mySession !== speechSessionId) return;
         clearSpeechTimers();
         el.hudEq.classList.remove('speaking');
-        duckBgm(false);
         if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
         setVoiceStatus('warning', '⚠️ 음성이 재생되지 않았습니다. 크롬/엣지 브라우저에서 열어주세요.');
         if (onDoneCallback) onDoneCallback(false);
@@ -2116,7 +1990,6 @@
         window.speechSynthesis.resume();
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        duckBgm(false);
         setVoiceStatus('warning', '⚠️ 음성 재생 중 오류가 발생했습니다.');
         if (onDoneCallback) onDoneCallback(false);
       }
@@ -2675,7 +2548,6 @@
       '스페인 · 이탈리아 · 프랑스 — 3개국 24일, 116개의 장면으로 만나는 우리 가족의 유럽 연대기',
       3600
     );
-    if (!state.bgmOn) startBgm();
   });
 
   el.chapterTabs.addEventListener('click', (e) => {
@@ -2695,11 +2567,6 @@
   el.btnPlay.addEventListener('click', () => {
     if (state.isPlaying) stopPlayback();
     else startPlayback();
-  });
-
-  el.btnBgm.addEventListener('click', () => {
-    if (state.bgmOn) stopBgm();
-    else startBgm();
   });
 
   el.btnLetterbox.addEventListener('click', () => {
