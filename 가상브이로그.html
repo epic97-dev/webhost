@@ -1373,14 +1373,15 @@
   .mobile-progress-track { height:5px; margin-top:6px; border-radius:99px; background:#263044; overflow:hidden; }
   .mobile-progress-fill { width:0; height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); transition:width .35s ease; }
   .top-header, .timeline-section, .voice-bar, .spot-gallery-wrap { display:none !important; }
-  .stage-arrow, .hud-top, #btn-play, #btn-letterbox, #btn-chapter-card, #btn-photo-cycle,
+  .stage-arrow, .hud-top, #btn-letterbox, #btn-chapter-card, #btn-photo-cycle,
   .player-controls .ctrl-group:nth-child(2), #route-open-maps { display:none !important; }
   .hud-bottom .subtitle-narration, .hud-bottom .step-progress, .hud-bottom .spot-cat-badge { display:none !important; }
   .vlog-section { order:-1; display:flex; flex:1; flex-direction:column; min-height:0; margin:0; }
-  .vlog-main-row { flex:1; min-height:0; }
-  .vlog-main-row .vlog-stage { min-height:0; }
-  .route-preview { min-height:0; display:flex; flex-direction:column; }
-  .route-preview-map { flex:1; min-height:0; height:auto; }
+  .vlog-main-row { flex:none; min-height:0; }
+  .vlog-main-row .vlog-stage { min-height:320px; }
+  .photo-pause-btn { position:absolute; right:12px; bottom:12px; z-index:8; box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  .route-preview { min-height:320px; display:flex; flex-direction:column; }
+  .route-preview-map { flex:1; min-height:260px; height:100%; }
   .route-preview-note { display:none; }
   .route-preview-head { margin-bottom:5px; }
   .route-preview-title { font-size:.82rem; }
@@ -1389,19 +1390,20 @@
   .player-controls .ctrl-group:first-child { width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
   .player-controls .ctrl-btn { min-width:0; justify-content:center; padding:8px 4px; font-size:.72rem; white-space:nowrap; }
   @media (orientation:landscape) and (max-height:650px) {
-    html, body { height:100%; overflow:hidden; }
-    .app-shell { width:100%; max-width:none; height:100dvh; padding:4px 6px; gap:4px; }
-    .mobile-progress { flex:none; padding:3px 8px 4px; }
+    html, body { height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; }
+    .app-shell { width:100%; max-width:none; height:auto; min-height:100dvh; padding:6px; gap:6px; }
+    .mobile-progress { flex:none; padding:5px 8px 6px; }
     .mobile-progress-top { font-size:.72rem; }
     .mobile-progress-track { height:4px; margin-top:3px; }
-    .vlog-section { flex:1; min-height:0; }
-    .vlog-main-row { flex:1; min-height:0; flex-direction:row; gap:7px; padding:7px; }
-    .vlog-main-row .vlog-stage { flex:1.2 1 60%; width:auto; aspect-ratio:auto; height:auto; min-height:0; }
-    .route-preview { flex:1 1 40%; min-width:0; padding:8px; }
-    .route-preview-map { min-height:0; }
-    .player-controls { padding:5px 7px; }
+    .vlog-section { flex:none; min-height:0; }
+    .vlog-main-row { flex:none; min-height:0; flex-direction:row; align-items:stretch; gap:8px; padding:8px; }
+    .vlog-main-row .vlog-stage { flex:1.2 1 60%; width:auto; aspect-ratio:auto; height:clamp(320px,72vh,620px); min-height:320px; }
+    .route-preview { flex:1 1 40%; min-width:0; min-height:320px; padding:10px; }
+    .route-preview-map { flex:none; height:clamp(280px,66vh,560px); min-height:280px; }
+    .player-controls { padding:7px; }
     .player-controls .ctrl-btn { min-height:34px; padding:5px 3px; }
     .hud-bottom { left:9px; right:9px; bottom:8px; }
+    .photo-pause-btn { right:10px; bottom:10px; }
     .subtitle-title { font-size:clamp(.8rem,2vw,1rem); }
     .chapter-overlay { display:none !important; }
   }
@@ -1475,6 +1477,7 @@
         <!-- On-stage photo arrows -->
         <button id="btn-photo-prev" class="stage-arrow prev" type="button" aria-label="이전 사진">‹</button>
         <button id="btn-photo-next" class="stage-arrow next" type="button" aria-label="다음 사진">›</button>
+        <button id="btn-play" class="ctrl-btn primary photo-pause-btn" type="button">⏸ 잠시 멈춤</button>
 
         <!-- Broadcast HUD Top -->
         <div class="hud-top">
@@ -1542,7 +1545,6 @@
       <div class="ctrl-group">
         <button id="btn-prev-day" class="ctrl-btn" type="button">⏮ 이전 날</button>
         <button id="btn-prev-spot" class="ctrl-btn" type="button">◀ 이전 씬</button>
-        <button id="btn-play" class="ctrl-btn primary" type="button">▶ 다큐 자동 재생</button>
         <button id="btn-next-spot" class="ctrl-btn" type="button">다음 씬 ▶</button>
         <button id="btn-next-day" class="ctrl-btn" type="button">다음 날 ⏭</button>
       </div>
@@ -1662,7 +1664,7 @@
     letterboxOn: true,
     chapterCardOn: true,
     ttsOn: true,
-    speechRate: 1.3,
+    speechRate: 1.0,
     selectedVoiceURI: '',
     activeLayer: 'a',
     kbVariant: 0,
@@ -2425,7 +2427,7 @@
     // Voice Narration & Auto-Play Synchronization
     const narrationText = spot.name + '. ' + spot.narration;
 
-    if (state.ttsOn) {
+    if (state.ttsOn && state.isPlaying) {
       if (state.isPlaying) {
         const safeFallbackMs = Math.max(12000, Math.round((narrationText.length * 175) / state.speechRate));
         spotAutoTimer = setTimeout(() => { if (state.isPlaying) nextSpot(true); }, safeFallbackMs);
@@ -2610,13 +2612,13 @@
 
   function startPlayback() {
     state.isPlaying = true;
-    el.btnPlay.textContent = '⏸ 일시정지';
+    el.btnPlay.textContent = '⏸ 잠시 멈춤';
     renderStage(true);
   }
 
   function stopPlayback() {
     state.isPlaying = false;
-    el.btnPlay.textContent = '▶ 다큐 자동 재생';
+    el.btnPlay.textContent = '▶ 이어보기';
     clearTimeout(spotAutoTimer);
     stopSpeaking();
   }
@@ -2787,8 +2789,8 @@
      15. INIT
      ========================================================= */
   updateWishlistUI();
-  state.isPlaying = true;
-  el.btnPlay.textContent = '⏸ 일시정지';
+  state.isPlaying = false;
+  el.btnPlay.textContent = '▶ 다큐 재생';
   el.btnVoiceToggle.classList.add('on');
   el.btnVoiceToggle.textContent = '🔊 다큐 나레이션 ON';
   el.rateGroup.querySelectorAll('.rate-btn').forEach(btn => {
